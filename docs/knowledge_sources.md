@@ -121,3 +121,38 @@ The rejected verdicts for Guilford, Psychology Tools, CNTW and Every Mind Matter
   - the real registry file loads, and its approved, pending and rejected groups behave correctly;
   - every unsafe approval pattern is refused;
   - tampering (flipping a rejected entry to approved) fails to load.
+
+## 8. Acquisition and document-level review (Phase 1.2)
+
+Implemented in [`mitra.ingestion.acquisition`](../src/mitra/ingestion/acquisition.py) and run with [`scripts/acquire_sources.py`](../scripts/acquire_sources.py).
+
+**Pipeline for one source:**
+1. `require_ingestible()`: the licence gate runs **before** any network request. Pending, rejected and unregistered IDs are never fetched.
+2. One HTTPS GET with a 30 s timeout, a 50 MB cap and a generic User-Agent that sends no personal details. Requests are spaced 2 s apart.
+3. The final URL (after redirects) must stay on the registered host over HTTPS. Look-alike domains (`nimh.nih.gov.evil.com`) are refused.
+4. The content must really be the declared format, checked by magic bytes: `%PDF-` for PDF, a zip with an `application/epub+zip` mimetype for ePub, and HTML markup for HTML.
+5. The file is stored atomically at `data/raw/<id>/<sha256[:12]>.<ext>`. That folder is **git-ignored**: we keep provenance, not redistributed copies.
+6. HTML and ePub text is scanned for rights phrases (©, "all rights reserved", "courtesy of", "used with permission", …). Each flag is stored with a short snippet as a **prompt for the reviewer, not a verdict**. PDFs are marked `not_scanned_pdf` until the extraction stage exists.
+7. A record is written to [`data/processed/acquisition_manifest.jsonl`](../data/processed/) (committed; no document content) with: source URL, final URL, format, licence type, registry version, SHA-256, size, content type, stored path, retrieval time, rights flags and `review_status: pending`.
+
+**Document-level review (human, required):**
+
+```bash
+python scripts/acquire_sources.py status
+```
+
+```bash
+python scripts/acquire_sources.py review <id> --decision cleared --note "Read the copyright notice: ..."
+```
+
+`cleared` means a person read the document's own copyright/credits and found nothing conflicting with the registry licence; images are excluded in any case. `excluded` blocks the document permanently. A note is mandatory.
+
+**Gate for every later stage:** `require_cleared()` passes only if all four hold:
+- the registry still approves the source;
+- the review is `cleared`;
+- the stored file exists;
+- the file's SHA-256 still matches the manifest.
+
+If a re-download changes the content, the review resets to `pending`. If a source is later demoted in the registry, its earlier clearance no longer counts.
+
+**Why provenance isn't written back into `sources.yaml`:** the registry is hand-curated (comments, YAML anchors), and re-serialising it would destroy that. The registry remains the licence authority; the manifest records what was actually downloaded.

@@ -106,7 +106,8 @@ configs/ data/ eval/ experiments/ reports/ models/ docs/ scripts/ ui/
 |---|---|
 | 0. Foundations: skeleton, config, schemas, logging, CI | ✅ Done |
 | 1.1 Knowledge sources + licence registry | ✅ Done |
-| 1.2+ Document download, extraction, OCR | ⏳ Next |
+| 1.2 Gated acquisition + document-level licence review | ✅ Done (6 documents downloaded; manual reviews pending) |
+| 1.3+ Extraction to DocumentModel, OCR | ⏳ Next |
 | 2–4. RAG baseline, gold set + retrieval eval, RAG improvements | Planned |
 | 5. Safety layer | Planned |
 | 6. Agents + LangGraph | Planned |

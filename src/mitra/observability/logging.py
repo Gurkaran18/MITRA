@@ -56,17 +56,56 @@ SENSITIVE_KEYS: Final[frozenset[str]] = frozenset(
 _PATTERNS: Final[tuple[tuple[re.Pattern[str], str], ...]] = (
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[EMAIL]"),
     (re.compile(r"https?://\S+"), "[URL]"),
-    # 10+ digits, optionally with +country code, spaces, dots or dashes between groups
-    (re.compile(r"\+?\d[\d\s().-]{8,}\d"), "[PHONE]"),
 )
 
+# Phone numbers: find digit runs that *could* be phone numbers, then validate each
+# candidate (see _is_phone). A single regex can't tell "2026-11-25 10" from
+# "98765 43210", which is what caused timestamps to be masked as [PHONE].
+_PHONE_CANDIDATE: Final = re.compile(
+    r"(?<![\w:/])(?<!\d[.-])"  # not glued to a word, time, path, or a preceding number
+    r"\+?\(?\d[\d\s().-]*\d"
+    r"(?![\w:/])(?![.-]\d)"  # not glued to a word, time, path, or a following number
+)
+# yyyy-mm-dd / yyyy/mm/dd / yyyy.mm.dd and dd-mm-yyyy / dd/mm/yyyy / dd.mm.yyyy
+_DATE: Final = re.compile(r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}")
+_ISO_TIMESTAMP: Final = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"
+)
+_MIN_PHONE_DIGITS: Final = 10
+_MAX_PHONE_DIGITS: Final = 15  # E.164 maximum
+_MAX_UNSEPARATED_DIGITS: Final = 12  # longer bare digit runs are IDs (e.g. epoch ms)
+
 _LEVELS: Final[Mapping[str, int]] = logging.getLevelNamesMapping()
+
+
+def _is_phone(candidate: str) -> bool:
+    digits = sum(ch.isdigit() for ch in candidate)
+    if not _MIN_PHONE_DIGITS <= digits <= _MAX_PHONE_DIGITS:
+        return False
+    # Version-like: digits and dots only, with a single-digit group (2.14.4, 10.0.19045.2)
+    if re.fullmatch(r"[\d.]+", candidate) and any(len(g) == 1 for g in candidate.split(".")):
+        return False
+    separated = bool(re.search(r"[\s().-]", candidate))
+    return separated or candidate.startswith("+") or digits <= _MAX_UNSEPARATED_DIGITS
+
+
+def _scrub_phones(value: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        candidate = match.group(0)
+        date = _DATE.search(candidate)
+        if date:
+            # Keep the date; still check the text on either side of it.
+            before, after = candidate[: date.start()], candidate[date.end() :]
+            return _scrub_phones(before) + date.group(0) + _scrub_phones(after)
+        return "[PHONE]" if _is_phone(candidate.strip()) else candidate
+
+    return _PHONE_CANDIDATE.sub(replace, value)
 
 
 def scrub_text(value: str) -> str:
     for pattern, replacement in _PATTERNS:
         value = pattern.sub(replacement, value)
-    return value
+    return _scrub_phones(value)
 
 
 def _redact_value(key: str, value: Any) -> Any:
@@ -83,8 +122,19 @@ def _redact_value(key: str, value: Any) -> Any:
 
 
 def redact_sensitive(_: WrappedLogger, __: str, event_dict: EventDict) -> EventDict:
-    """structlog processor: apply the denylist and pattern scrubbing to every field."""
-    return {key: _redact_value(key, value) for key, value in event_dict.items()}
+    """structlog processor: apply the denylist and pattern scrubbing to every field.
+
+    The top-level ``timestamp`` added by structlog's TimeStamper is kept as-is,
+    but only when it really is an ISO 8601 timestamp, so the key can't be used
+    to smuggle other text past the scrubber.
+    """
+    redacted: EventDict = {}
+    for key, value in event_dict.items():
+        if key == "timestamp" and isinstance(value, str) and _ISO_TIMESTAMP.match(value):
+            redacted[key] = value
+        else:
+            redacted[key] = _redact_value(key, value)
+    return redacted
 
 
 def safe_exception_info(_: WrappedLogger, __: str, event_dict: EventDict) -> EventDict:
