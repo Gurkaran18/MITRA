@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      MITRA_ENVIRONMENT: test   # no secrets in CI; tests never call external APIs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Format check
+        run: ruff format --check .
+
+      - name: Type check
+        run: mypy
+
+      - name: Tests
+        run: pytest -m "not llm and not integration_live" --cov=mitra --cov-report=term-missing
+
+  # Future jobs (added in their phases, see ARCHITECTURE.md §14.2):
+  #   safety-regression  (Phase 5)  - blocks merge on crisis recall < 0.95
+  #   rag-retrieval-gate (Phase 4)  - blocks merge on Recall@5 / MRR regression
+  #   integration        (Phase 7)  - FastAPI + MongoDB service container
+  #   nightly-eval       (Phase 8)  - full gold set, RAGAS, live moderation

@@ -1,0 +1,11 @@
+# Local MongoDB for development (used from Phase 7 onwards).
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27017:27017"   # bind to localhost only
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
