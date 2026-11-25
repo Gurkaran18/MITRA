@@ -322,7 +322,7 @@ Each ablation removes or swaps **one** component. Differences are reported with 
 
 ### 4.3 Knowledge base: licensing policy
 
-Only sources that are public domain, government-published, or under clearly permissive / Creative Commons licences go in the index. Examples to verify one by one: US government agencies (NIMH, SAMHSA, VA/National Center for PTSD — generally public domain), NHS self-help leaflets where the licence permits, WHO materials under CC BY-NC-SA (fine for non-commercial academic use, with attribution), and openly licensed textbooks (e.g. OpenStax Psychology, CC BY). **Copyrighted DBT manuals (e.g. Linehan's) are excluded.** Skills are described from public-domain or open summaries instead.
+Only sources that are public domain, government-published, or under clearly permissive / Creative Commons licences go in the index. Examples to verify one by one: US government agencies (NIMH, SAMHSA, VA/National Center for PTSD — generally public domain), NHS self-help leaflets where the licence permits, WHO materials under CC BY-NC-SA (fine for non-commercial academic use, with attribution), and openly licensed textbooks whose terms permit AI ingestion. (Phase 1.1 found OpenStax Psychology 2e is CC BY-NC-SA and forbids generative-AI ingestion, so it is excluded; see docs/knowledge_sources.md.) **Copyrighted DBT manuals (e.g. Linehan's) are excluded.** Skills are described from public-domain or open summaries instead.
 
 Each document is recorded in `data/sources.yaml` with `url, license, license_url, retrieved_at, sha256`. Ingestion **refuses** any document with no licence entry. Target: ≥ 30 documents.
 

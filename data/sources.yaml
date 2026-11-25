@@ -1,0 +1,404 @@
+# MITRA knowledge-source licence registry (ARCHITECTURE.md §4.3).
+# Validated by mitra.ingestion.registry. Ingestion refuses any id that is not `approved`.
+#
+# Approval rule used here (strict): an entry is `approved` only when the
+# publisher's official licence/reuse page was read directly and states reuse is
+# permitted. Search-result summaries alone never approve a source.
+# Human-readable rationale: docs/knowledge_sources.md
+
+version: 1
+project_use: non_commercial   # academic, non-commercial project
+
+sources:
+  # ======================= APPROVED =======================
+  - id: nimh-psychotherapies
+    name: Psychotherapies (health topic page)
+    publisher: National Institute of Mental Health (NIMH), U.S. NIH
+    source_url: https://www.nimh.nih.gov/health/topics/psychotherapies
+    category: CBT
+    format: html
+    licence: &nimh_licence
+      type: public_domain_us_gov
+      evidence_url: https://www.nimh.nih.gov/health/publications/reprinting-and-reusing-nimh-publications.shtml
+      redistribution: restricted
+      attribution_required: true
+      attribution_text: "Source: National Institute of Mental Health (NIMH)."
+      commercial_use: allowed
+      conditions:
+        - "Text only: NIMH images may not be copied or reused, even with citation."
+        - "Do not change content in a misleading or inaccurate way."
+        - "No NIMH logos; no use for advertising or endorsement."
+        - "Must not give the appearance of specific medical advice, treatment recommendations or referrals."
+    status: approved
+    verification: &nimh_verification
+      checked_at: 2026-11-25
+      method: "Official NIMH Website Policies page read directly (copyright section)."
+      notes: "Policy: website and publication information is public domain and may be reused without permission; cite NIMH."
+      document_level_check: true
+
+  - id: nimh-caring-for-your-mental-health
+    name: Caring for Your Mental Health
+    publisher: National Institute of Mental Health (NIMH), U.S. NIH
+    source_url: https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health
+    category: stress_coping
+    format: html
+    licence: *nimh_licence
+    status: approved
+    verification: *nimh_verification
+
+  - id: nimh-so-stressed-out-fact-sheet
+    name: "I'm So Stressed Out! Fact Sheet"
+    publisher: National Institute of Mental Health (NIMH), U.S. NIH
+    source_url: https://www.nimh.nih.gov/sites/default/files/documents/health/publications/so-stressed-out-fact-sheet/Im-So-Stressed-Out.pdf
+    category: stress_coping
+    format: pdf
+    licence: *nimh_licence
+    status: approved
+    verification: *nimh_verification
+
+  - id: nimh-borderline-personality-disorder
+    name: Borderline Personality Disorder (NIMH publication, ePub)
+    publisher: National Institute of Mental Health (NIMH), U.S. NIH
+    source_url: https://www.nimh.nih.gov/sites/default/files/documents/ebooks/6052.epub
+    category: DBT
+    format: epub
+    licence: *nimh_licence
+    status: approved
+    verification: *nimh_verification
+
+  - id: nccih-meditation-and-mindfulness
+    name: "Meditation and Mindfulness: Effectiveness and Safety"
+    publisher: National Center for Complementary and Integrative Health (NCCIH), U.S. NIH
+    source_url: https://www.nccih.nih.gov/health/meditation
+    category: mindfulness
+    format: html
+    licence: &nccih_licence
+      type: public_domain_us_gov
+      evidence_url: https://www.nccih.nih.gov/tools/privacy
+      redistribution: restricted
+      attribution_required: true
+      attribution_text: "Source: National Center for Complementary and Integrative Health (NCCIH), <publication title>, <date>."
+      commercial_use: allowed
+      conditions:
+        - "Text only: most NCCIH photos and graphics are purchased and copyrighted."
+        - "Linked journal articles or some documents may be copyrighted; exclude them."
+        - "No use for advertising or product endorsement."
+    status: approved
+    verification: &nccih_verification
+      checked_at: 2026-11-25
+      method: "Official NCCIH Website Information and Policies page read directly."
+      notes: "Policy: website text is not copyrighted and is in the public domain; credit NCCIH with title and date."
+      document_level_check: true
+
+  - id: nccih-8-things-meditation-mindfulness
+    name: 8 Things To Know About Meditation and Mindfulness
+    publisher: National Center for Complementary and Integrative Health (NCCIH), U.S. NIH
+    source_url: https://www.nccih.nih.gov/health/tips/8-things-to-know-about-meditation-and-mindfulness
+    category: mindfulness
+    format: html
+    licence: *nccih_licence
+    status: approved
+    verification: *nccih_verification
+
+  # ================== NEEDS VERIFICATION ==================
+  - id: samhsa-tips-survivors-managing-stress
+    name: "Tips for Survivors of a Disaster or Other Traumatic Event: Managing Stress (SMA13-4776)"
+    publisher: Substance Abuse and Mental Health Services Administration (SAMHSA)
+    source_url: https://www.samhsa.gov/resource/dbhis/tips-survivors-disaster-or-other-traumatic-event-managing-stress-english
+    category: stress_coping
+    format: pdf
+    licence: &samhsa_licence
+      type: public_domain_us_gov
+      evidence_url: https://store.samhsa.gov/Help
+      redistribution: unknown
+      attribution_required: false
+      commercial_use: unknown
+      conditions:
+        - "Per search excerpts: public domain, but may not be sold; privately copyrighted parts excluded; no SAMHSA/HHS logos; no endorsement use."
+    status: needs_verification
+    verification: &samhsa_verification
+      checked_at: 2026-11-25
+      method: "Policy seen only in web-search excerpts; the official Help page returned HTTP 403 to automated fetch."
+      notes: "Action: open https://store.samhsa.gov/Help in a browser and confirm the copyright section, then approve."
+
+  - id: samhsa-coping-stress-after-disaster
+    name: Tips for Coping with Stress After a Disaster (PEP12-DDHBRO)
+    publisher: Substance Abuse and Mental Health Services Administration (SAMHSA)
+    source_url: https://store.samhsa.gov/sites/default/files/PEP12-DDHBRO.pdf
+    category: stress_coping
+    format: pdf
+    licence: *samhsa_licence
+    status: needs_verification
+    verification: *samhsa_verification
+
+  - id: samhsa-tip-57-trauma-informed-care
+    name: "TIP 57: Trauma-Informed Care in Behavioral Health Services (SMA14-4816)"
+    publisher: Substance Abuse and Mental Health Services Administration (SAMHSA)
+    source_url: https://store.samhsa.gov/product/TIP-57-Trauma-Informed-Care-in-Behavioral-Health-Services/SMA14-4816
+    category: general
+    format: pdf
+    licence: *samhsa_licence
+    status: needs_verification
+    verification: *samhsa_verification
+
+  - id: va-cbt-depression-therapist-manual
+    name: "Cognitive Behavioral Therapy for Depression in Veterans and Military Servicemembers: Therapist Manual (2011)"
+    publisher: U.S. Department of Veterans Affairs (authors Wenzel, Brown, Karlin)
+    source_url: https://www.mirecc.va.gov/docs/CBT-D_Manual_Depression.pdf
+    category: CBT
+    format: pdf
+    licence:
+      type: unknown
+      evidence_url: https://department.va.gov/copyright-policy
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "Wenzel, A., Brown, G. K., & Karlin, B. E. (2011). U.S. Department of Veterans Affairs."
+      commercial_use: unknown
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "PDF front matter read: citation only, no copyright or public-domain statement; VA copyright page did not render for automated fetch."
+      notes: "Public-domain status depends on authors being federal employees; affiliations not stated. Action: confirm with VA MIRECC or the VA copyright policy."
+
+  - id: va-visn16-cbt-strategies-guide
+    name: CBT Strategies Guide (companion to the CBT-D manual)
+    publisher: VA South Central MIRECC (VISN 16); authors Kristi Crane, Kristy Watters
+    source_url: https://mirecc.va.gov/mirecc/visn16/docs/cbt-strategies-guide.pdf
+    category: CBT
+    format: pdf
+    licence:
+      type: unknown
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "Crane, K., & Watters, K. VA South Central MIRECC."
+      commercial_use: unknown
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Web search only."
+      notes: "Guide states its contents do not represent VA views; authorship status unclear. Action: read the PDF's copyright notice."
+
+  - id: who-doing-what-matters
+    name: "Doing What Matters in Times of Stress: An Illustrated Guide"
+    publisher: World Health Organization
+    source_url: https://www.who.int/publications/i/item/9789240003927
+    category: stress_coping
+    format: pdf
+    licence:
+      type: cc_by_nc_sa_3_0_igo
+      evidence_url: https://www.who.int/publications/i/item/9789240003927
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "Doing What Matters in Times of Stress: An Illustrated Guide. Geneva: World Health Organization; 2020. Licence: CC BY-NC-SA 3.0 IGO."
+      commercial_use: non_commercial_only
+      conditions:
+        - "ShareAlike: derived chunks must stay under CC BY-NC-SA 3.0 IGO."
+        - "Illustrations may carry separate rights; text only."
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Licence line seen on a mirrored copy and on a related WHO page via search; WHO IRIS record not read directly."
+      notes: "Action: read the copyright page of the official WHO PDF; also check for any AI/ML-use restriction."
+
+  - id: who-problem-management-plus
+    name: "Problem Management Plus (PM+): Individual psychological help for adults (WHO/MSD/MER/18.5)"
+    publisher: World Health Organization
+    source_url: https://www.who.int/publications/i/item/problem-management-plus-(-pm-)-individual-psychological-help-for-adults-impaired-by-distress-in-communities-exposed-to-adversity
+    category: CBT
+    format: pdf
+    licence:
+      type: unknown
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "World Health Organization. Problem Management Plus (PM+). WHO/MSD/MER/18.5."
+      commercial_use: unknown
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Web search only; CC BY-NC-SA 3.0 IGO confirmed for the group version's IRIS record, not this one."
+      notes: "Action: read the copyright page of WHO-MSD-MER-18.5."
+
+  - id: noba-therapeutic-orientations
+    name: Therapeutic Orientations (Noba module; Boettcher, Hofmann, Wu)
+    publisher: Noba Project / Diener Education Fund
+    source_url: https://nobaproject.com/modules/therapeutic-orientations
+    category: CBT
+    format: html
+    licence:
+      type: cc_by_nc_sa_4_0
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "Boettcher, H., Hofmann, S. G., & Wu, Q. J. Therapeutic orientations. Noba textbook series."
+      commercial_use: non_commercial_only
+      conditions:
+        - "ShareAlike: derived chunks must stay under CC BY-NC-SA 4.0."
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Licence seen on third-party listings via search; Noba site not read directly."
+      notes: "Action: read the licence on the Noba module page and its terms for any AI-ingestion restriction (OpenStax has one)."
+
+  - id: nctsn-psychological-first-aid
+    name: Psychological First Aid Field Operations Guide (2nd ed.)
+    publisher: National Child Traumatic Stress Network & National Center for PTSD
+    source_url: https://www.samhsa.gov/resource/dbhis/psychological-first-aid-field-operations-guide-second-ed
+    category: stress_coping
+    format: pdf
+    licence:
+      type: all_rights_reserved
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "National Child Traumatic Stress Network and National Center for PTSD, Psychological First Aid: Field Operations Guide, 2nd ed., 2006."
+      commercial_use: unknown
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Web search: bibliographic entry shows (c) 2006 NCTSN/NCPTSD, all rights reserved."
+      notes: "Freely downloadable but copyrighted. Action: request written permission from info@nctsn.org; reject if not granted."
+
+  - id: nhs-inform-mental-health-self-help-guides
+    name: NHS inform mental health self-help guides (CBT-based)
+    publisher: NHS 24 / NHS inform (Scotland)
+    source_url: https://www.nhsinform.scot/
+    category: CBT
+    format: html
+    licence:
+      type: unknown
+      redistribution: unknown
+      attribution_required: true
+      attribution_text: "NHS inform (Scotland)."
+      commercial_use: unknown
+    status: needs_verification
+    verification:
+      checked_at: 2026-11-25
+      method: "Web search did not find NHS inform's reuse terms; other NHS Scotland sites default to Crown copyright (private/in-house use only)."
+      notes: "Likely not reusable. Action: read the nhsinform.scot copyright page; approve only if it grants an open licence such as OGL v3.0."
+
+  # ======================= REJECTED =======================
+  - id: openstax-psychology-2e-therapy
+    name: "Psychology 2e, Chapter 16: Therapy and Treatment"
+    publisher: OpenStax, Rice University
+    source_url: https://openstax.org/books/psychology-2e/pages/16-introduction
+    category: CBT
+    format: html
+    licence:
+      type: cc_by_nc_sa_4_0
+      evidence_url: https://openstax.org/books/psychology-2e/pages/preface
+      redistribution: not_allowed
+      attribution_required: true
+      attribution_text: "Access for free at https://openstax.org/books/psychology-2e/pages/1-introduction"
+      commercial_use: non_commercial_only
+      conditions:
+        - "Preface: the book may not be used to train LLMs or be ingested into generative AI offerings without OpenStax's prior written permission."
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Official OpenStax preface read directly."
+      notes: "Search results said CC BY 4.0; the official page says CC BY-NC-SA 4.0 plus an explicit ban on generative-AI ingestion."
+    rejection_reason: "Explicit prohibition on ingestion into generative AI offerings without written permission. Revisit only with written permission from OpenStax."
+
+  - id: linehan-dbt-skills-handouts
+    name: DBT Skills Training Handouts and Worksheets (Linehan)
+    publisher: Guilford Press
+    source_url: https://www.guilford.com/books/DBT-Skills-Training-Handouts-and-Worksheets/Marsha-Linehan/9781572307810/contents
+    category: DBT
+    format: pdf
+    licence:
+      type: proprietary_limited
+      redistribution: not_allowed
+      attribution_required: true
+      commercial_use: not_allowed
+      conditions:
+        - "Purchaser-only licence for use with own clients; excludes redistribution and electronic display."
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Publisher licence terms seen via web search."
+    rejection_reason: "Copyrighted manual; licence excludes redistribution and electronic display. Excluded by ARCHITECTURE.md §4.3."
+
+  - id: psychology-tools-worksheets
+    name: Psychology Tools CBT worksheets
+    publisher: Psychology Tools Ltd
+    source_url: https://www.psychologytools.com/terms-and-conditions
+    category: CBT
+    format: pdf
+    licence:
+      type: proprietary_limited
+      redistribution: not_allowed
+      attribution_required: true
+      commercial_use: not_allowed
+      conditions:
+        - "Terms forbid hosting materials on other digital platforms, republication and derivative works."
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Terms and conditions seen via web search."
+    rejection_reason: "Terms prohibit digital hosting, redistribution and derivative works."
+
+  - id: cntw-self-help-guides
+    name: CNTW NHS Trust self-help guides
+    publisher: Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust
+    source_url: https://selfhelp.cntw.nhs.uk/more-options/copyright
+    category: CBT
+    format: pdf
+    licence:
+      type: all_rights_reserved
+      redistribution: not_allowed
+      attribution_required: true
+      commercial_use: not_allowed
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Copyright page seen via web search."
+    rejection_reason: "Copyright notice forbids reproducing or reposting the guides on other websites or platforms; reuse only under a paid branding licence."
+
+  - id: nhs-every-mind-matters
+    name: Every Mind Matters (NHS)
+    publisher: NHS England
+    source_url: https://www.nhs.uk/every-mind-matters/terms-and-conditions/
+    category: stress_coping
+    format: html
+    licence:
+      type: all_rights_reserved
+      redistribution: not_allowed
+      attribution_required: true
+      commercial_use: not_allowed
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Terms and conditions seen via web search."
+    rejection_reason: "Terms state material is protected by copyright and all rights are reserved."
+
+  - id: aggregator-dbt-worksheets
+    name: Printable DBT worksheets on an aggregator site claiming CC BY 4.0
+    publisher: Unknown ("TemplateNest Media" per listing)
+    source_url: https://certtest.bart.gov/download/adult-dbt-worksheets/3
+    category: DBT
+    format: pdf
+    licence:
+      type: unknown
+      redistribution: unknown
+      attribution_required: false
+      commercial_use: unknown
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "Web search."
+    rejection_reason: "Provenance unverifiable; a licence claim on an aggregator can't be traced to an original rights holder."
+
+  - id: va-mindfulness-coach-app
+    name: Mindfulness Coach (mobile app)
+    publisher: VA National Center for PTSD
+    source_url: https://apps.apple.com/us/app/id804284729
+    category: mindfulness
+    format: app
+    licence:
+      type: unknown
+      redistribution: unknown
+      attribution_required: true
+      commercial_use: unknown
+    status: rejected
+    verification:
+      checked_at: 2026-11-25
+      method: "App Store listing seen via web search (shows (c) US Department of Veterans Affairs)."
+    rejection_reason: "Software app, not an ingestible text document; store listing claims copyright."

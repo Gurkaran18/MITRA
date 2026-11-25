@@ -104,8 +104,9 @@ configs/ data/ eval/ experiments/ reports/ models/ docs/ scripts/ ui/
 
 | Phase | Status |
 |---|---|
-| 0. Foundations: skeleton, config, schemas, logging, CI | ✅ Done (awaiting review) |
-| 1. Knowledge base + document understanding (OCR) | ⏳ Next |
+| 0. Foundations: skeleton, config, schemas, logging, CI | ✅ Done |
+| 1.1 Knowledge sources + licence registry | ✅ Done |
+| 1.2+ Document download, extraction, OCR | ⏳ Next |
 | 2–4. RAG baseline, gold set + retrieval eval, RAG improvements | Planned |
 | 5. Safety layer | Planned |
 | 6. Agents + LangGraph | Planned |
