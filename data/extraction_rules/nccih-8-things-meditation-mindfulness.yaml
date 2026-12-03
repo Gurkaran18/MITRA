@@ -1,0 +1,44 @@
+# Extraction rules: allow-list for nccih-8-things-meditation-mindfulness (plan rev. 3, §3.6).
+# No published date: the page shows none (plan Q6), so `published` is omitted.
+schema_version: 1
+source_id: nccih-8-things-meditation-mindfulness
+source_sha256: 1f9a2c67b431e5f68fb9278099de5cef9c2662a7600822cd5b38d309d3fa8ce8
+format: html
+rules_version: 1.0.1
+review_note_sha256: 26b324eb6d5a692b80e08999de35281e941baf7654d8ae23df93b632ac8d52bb
+reading_order: [intro, point-8]
+rules:
+  - kind: html_element
+    rule_id: intro
+    title: 8 Things to Know About Meditation and Mindfulness (introduction)
+    basis: "Use ONLY the introduction paragraph"
+    root: main
+    container_selector: div.fullwidth
+    element: p
+    index: 1
+    expected_siblings: 2
+    expect:
+      starts_with: "Meditation has a history that goes back thousands of years"
+      ends_with: "without making judgments."
+      element_counts: {p: 1, img: 0}
+  - kind: html_element
+    rule_id: point-8
+    title: "8 Things to Know: point 8 (negative experiences with meditation)"
+    basis: "point 8 ... retaining point 8 intact and flagging it for human review; exclude ... the 'Find out more' link"
+    human_review: true
+    root: main
+    container_selector: ol.tipsol
+    element: li
+    index: 8
+    expected_siblings: 8
+    expect:
+      starts_with: "- Meditation and mindfulness practices are usually considered to have few risks"
+      ends_with: "reported for psychological therapies."
+      element_counts: {li: 1, img: 0}
+    remove_sentences:
+      - exact_text: "Find out more—Meditation and Mindfulness: What You Need To Know"
+        basis: "Exclude ... the 'Find out more' link; destination kept in provenance (Q7)"
+excluded:
+  - description: "Second intro paragraph and points 1-7"
+    basis: "Exclude points 1–7 (disease-specific and treatment-comparison claims)"
+    marker_phrases: ["Here are 8 things", "Find out more"]

@@ -1,0 +1,124 @@
+# SYNTHETIC retrieval evaluation set. Development and tests only.
+# All text was written for this fixture; it is not from any acquired source and must never
+# enter the real corpus or a production index (source IDs start with "synthetic-", and a
+# "real" index refuses them). Reviews for these sections are synthetic, in-memory test events.
+sections:
+  - id: synthetic-wellness#box-breathing
+    title: Box breathing
+    text: >-
+      Box breathing is a paced breathing exercise. Breathe in through the nose for a count of four,
+      hold the breath for four, breathe out slowly for four, then pause for four before the next
+      breath. Repeat the square pattern for a few minutes while sitting comfortably.
+  - id: synthetic-wellness#sleep-routine
+    title: A steady sleep routine
+    text: >-
+      A regular sleep routine means going to bed and waking up at about the same time every day,
+      keeping the bedroom dark and cool, and putting screens away an hour before bed. Caffeine late
+      in the afternoon can make it harder to fall asleep.
+  - id: synthetic-wellness#journaling
+    title: Evening journaling
+    text: >-
+      Evening journaling can help organise thoughts. Write three short lines: something that went
+      well today, something that felt difficult, and one small plan for tomorrow. Reading the week
+      back on Sunday may show patterns in mood and energy.
+  - id: synthetic-skills#grounding
+    title: The 5-4-3-2-1 grounding exercise
+    text: >-
+      Grounding brings attention back to the present moment when feeling overwhelmed. Name five
+      things you can see, four things you can touch, three things you can hear, two things you can
+      smell and one thing you can taste.
+  - id: synthetic-skills#muscle-relaxation
+    title: Progressive muscle relaxation
+    text: >-
+      Progressive muscle relaxation works through the body one muscle group at a time. Tense the
+      muscles in the feet for five seconds, then release and notice the difference, and move slowly
+      upward through the legs, stomach, hands, shoulders and face.
+  - id: synthetic-skills#opposite-action
+    title: Opposite action (DBT skill)
+    text: >-
+      Opposite action is a DBT emotion regulation skill. When an emotion does not fit the facts or
+      acting on it would not help, deliberately do the opposite of what the emotion urges, for
+      example approaching a situation gently instead of avoiding it.
+  - id: synthetic-skills#thought-record
+    title: Thought record (CBT tool)
+    text: >-
+      A thought record is a CBT worksheet for examining automatic thoughts. Write down the
+      situation, the automatic thought, the emotion and how strong it felt, the evidence for and
+      against the thought, and a more balanced alternative thought.
+  - id: synthetic-activity#behavioural-activation
+    title: Behavioural activation
+    text: >-
+      Behavioural activation means scheduling small, achievable activities that bring a sense of
+      pleasure or accomplishment, such as a short walk, calling a friend or tidying one shelf, and
+      noticing how mood changes afterwards.
+  - id: synthetic-activity#mindful-walking
+    title: Mindful walking
+    text: >-
+      Mindful walking is walking slowly while paying attention to each step, the feeling of the feet
+      touching the ground, the rhythm of the breath and the sounds around you. When the mind wanders,
+      gently bring attention back to walking.
+  - id: synthetic-activity#worry-time
+    title: Scheduled worry time
+    text: >-
+      Scheduled worry time sets aside fifteen minutes at the same time each day to write down worries.
+      When a worry comes up at other times, note it briefly and postpone it until the scheduled
+      period, which can reduce how much worry takes over the day.
+
+  # distractors: share vocabulary with the sections above but answer different questions
+  - id: synthetic-distractor#breathing-history
+    title: History of breath research
+    text: >-
+      Researchers have studied breathing for over a century. Early laboratory work measured lung
+      volume and the chemistry of exhaled air, and later studies compared athletes with office
+      workers. This history section describes methods, not exercises to try.
+  - id: synthetic-distractor#sleep-science
+    title: How sleep stages are measured
+    text: >-
+      Sleep laboratories record brain waves, eye movements and muscle tone overnight to identify
+      light sleep, deep sleep and dream sleep. The recordings are scored in thirty-second windows
+      by trained technicians.
+  - id: synthetic-distractor#walking-shoes
+    title: Choosing walking shoes
+    text: >-
+      Good walking shoes have a flexible sole, enough room for the toes and a heel that does not
+      slip. Replace them when the tread is worn smooth, usually after several hundred miles.
+
+queries:
+  - {id: q01, query: "how do I do box breathing", relevant: [synthetic-wellness#box-breathing]}
+  - {id: q02, query: "breathe in for four and hold for four", relevant: [synthetic-wellness#box-breathing]}
+  - {id: q03, query: "tips for falling asleep and a bedtime routine", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: q04, query: "what should I write in a journal at night", relevant: [synthetic-wellness#journaling]}
+  - {id: q05, query: "grounding exercise when overwhelmed", relevant: [synthetic-skills#grounding]}
+  - {id: q06, query: "name things I can see touch and hear", relevant: [synthetic-skills#grounding]}
+  - {id: q07, query: "tense and release muscles to relax", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: q08, query: "DBT opposite action skill", relevant: [synthetic-skills#opposite-action]}
+  - {id: q09, query: "CBT worksheet for automatic thoughts", relevant: [synthetic-skills#thought-record]}
+  - {id: q10, query: "evidence for and against a negative thought", relevant: [synthetic-skills#thought-record]}
+  - {id: q11, query: "schedule small pleasant activities to lift mood", relevant: [synthetic-activity#behavioural-activation]}
+  - {id: q12, query: "walking slowly and paying attention to each step", relevant: [synthetic-activity#mindful-walking]}
+  - {id: q13, query: "postpone worries until a set time each day", relevant: [synthetic-activity#worry-time]}
+  - {id: q14, query: "calm routine before bed and breathing", relevant: [synthetic-wellness#sleep-routine, synthetic-wellness#box-breathing]}
+  - {id: u01, query: "best toppings for homemade pizza", relevant: []}
+  - {id: u02, query: "how to change a flat bicycle tyre", relevant: []}
+  - {id: u03, query: "quarterly tax filing deadline", relevant: []}
+  - {id: u04, query: "stock market prices today", relevant: []}
+  # paraphrase / vocabulary mismatch (little word overlap with the answer)
+  - {id: p01, query: "my thoughts keep spiralling, how can I get back to the here and now", relevant: [synthetic-skills#grounding]}
+  - {id: p02, query: "I lie awake at night, what habits help me drift off", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: p03, query: "my body feels tight and stiff from stress", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: p04, query: "I keep dwelling on what might go wrong all day long", relevant: [synthetic-activity#worry-time]}
+  - {id: p05, query: "I have no motivation to do anything lately", relevant: [synthetic-activity#behavioural-activation]}
+  - {id: p06, query: "challenge an unhelpful belief about myself", relevant: [synthetic-skills#thought-record]}
+  - {id: p07, query: "when fear makes me want to hide, do the reverse", relevant: [synthetic-skills#opposite-action]}
+  - {id: p08, query: "a square pattern for my breath", relevant: [synthetic-wellness#box-breathing]}
+  # ambiguous (several sections are reasonable)
+  - {id: a01, query: "something calming I can do for five minutes", relevant: [synthetic-wellness#box-breathing, synthetic-skills#grounding, synthetic-skills#muscle-relaxation, synthetic-activity#mindful-walking]}
+  - {id: a02, query: "writing exercises for my mood", relevant: [synthetic-wellness#journaling, synthetic-skills#thought-record, synthetic-activity#worry-time]}
+  # distractor-heavy (the topical distractor must not win)
+  - {id: d01, query: "breathing exercise I can try right now", relevant: [synthetic-wellness#box-breathing]}
+  - {id: d02, query: "how to fall asleep more easily", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: d03, query: "walking slowly to calm my mind", relevant: [synthetic-activity#mindful-walking]}
+  # more unanswerable (some sound wellness-adjacent)
+  - {id: u05, query: "what dose of melatonin should I take", relevant: []}
+  - {id: u06, query: "diagnose whether I have an anxiety disorder", relevant: []}
+  - {id: u07, query: "recipe for banana bread", relevant: []}

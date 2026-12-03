@@ -1,0 +1,62 @@
+# Extraction rules: allow-list for nccih-meditation-and-mindfulness (plan rev. 3, §3.5).
+schema_version: 1
+source_id: nccih-meditation-and-mindfulness
+source_sha256: 77c1f3605d86adf2e708b3dd54ef196bff06320d5c81eb5bb52ce73d2122ccbf
+format: html
+rules_version: 1.0.0
+review_note_sha256: 501e91d60cb8d9659e7eb71682faeadfcb8dfc06eb93ac13ea1d0b173f342eee
+published: {date: "2022-06", marker: "Last Updated: June 2022"}
+reading_order: [what-are, safety, how-it-works, tips]
+rules:
+  - kind: html_section
+    rule_id: what-are
+    title: What are meditation and mindfulness?
+    basis: "Use ONLY: 'What are meditation and mindfulness?'"
+    root: main
+    heading: {level: 2, id: what-are-meditation-and-mindfulness, text: "What are meditation and mindfulness?"}
+    expect:
+      starts_with: "Meditation has a history that goes back thousands of years"
+      ends_with: "aspects of cognitive behavioral therapy."
+      element_counts: {p: 2, li: 0, img: 0, figure: 0}
+  - kind: html_section
+    rule_id: safety
+    title: Are meditation and mindfulness practices safe?
+    basis: "Retain the safety caveat ... intact and flag it for human review (including 'More')"
+    human_review: true
+    root: main
+    heading: {level: 2, id: are-meditation-and-mindfulness-practices-safe, text: "Are meditation and mindfulness practices safe?"}
+    expect:
+      starts_with: "Meditation and mindfulness practices usually are considered to have few risks."
+      ends_with: "not more harmful than receiving no treatment."
+      element_counts: {p: 2, h4: 1, img: 0, figure: 0}
+  - kind: html_section
+    rule_id: how-it-works
+    title: How do meditation and mindfulness work?
+    basis: "Use ONLY: ... 'How do meditation and mindfulness work?'"
+    root: main
+    heading: {level: 2, id: how-do-meditation-and-mindfulness-work, text: "How do meditation and mindfulness work?"}
+    expect:
+      starts_with: "Some research suggests that meditation and mindfulness practices"
+      ends_with: "the practical implications are not clear."
+      element_counts: {p: 1, img: 0, figure: 0}
+  - kind: html_section
+    rule_id: tips
+    title: Tips To Consider
+    basis: "Use ONLY: ... 'Tips To Consider'"
+    root: main
+    heading: {level: 2, id: tips-to-consider, text: "Tips To Consider"}
+    expect:
+      starts_with: "- Don’t use meditation or mindfulness to replace conventional care"
+      ends_with: "you can make shared, well-informed decisions"
+      element_counts: {ul: 1, li: 3, img: 0, figure: 0}
+      bullet_count: 3
+excluded:
+  - description: "Popularity, motivation and health-benefit sections incl. all disease subsections"
+    basis: "Exclude: ... popularity and survey statistics, 'health benefits' introduction and all disease-specific subsections"
+    marker_phrases: ["How popular are meditation", "Why do people practice", "health benefits of meditation", "High Blood Pressure"]
+  - description: "NCCIH-Funded Research, For More Information, Key References, Acknowledgments"
+    basis: "Exclude: NCCIH-Funded Research, For More Information contacts/links, references, acknowledgments"
+    marker_phrases: ["NCCIH-Funded Research", "For More Information", "Key References", "Acknowledgments"]
+  - description: "©Thinkstock photo credits"
+    basis: "Exclude: ©Thinkstock photo (both instances) and all images/icons"
+    marker_phrases: ["Thinkstock"]

@@ -1,0 +1,44 @@
+# Extraction rules: allow-list for nimh-caring-for-your-mental-health (plan rev. 3, §3.2).
+schema_version: 1
+source_id: nimh-caring-for-your-mental-health
+source_sha256: b6986f9ebfef91d3fdf3f09d11f87c247bbcd533d942742bbafbe8c59943fdc9
+format: html
+rules_version: 1.0.0
+review_note_sha256: 3a6383150227977e0e347f31e84ae37ff112a48044becd99bcfbab20394f3c01
+published: {date: "2026-04", marker: "Last Reviewed: April 2026"}
+reading_order: [overview, self-care-tips]
+rules:
+  - kind: html_section
+    rule_id: overview
+    title: Overview
+    basis: "Use main article text only: Overview and self-care tips sections."
+    root: article#main_content_inner
+    heading: {level: 2, id: part_8444, text: "Overview"}
+    expect:
+      starts_with: "Mental health includes emotional, psychological, and social well-being."
+      ends_with: "if you have a mental illness."
+      element_counts: {p: 1, img: 0, iframe: 0}
+  - kind: html_section
+    rule_id: self-care-tips
+    title: How can I take care of my mental health?
+    basis: "Use main article text only: Overview and self-care tips sections."
+    root: article#main_content_inner
+    heading: {level: 2, id: part_8445, text: "How can I take care of my mental health?"}
+    expect:
+      starts_with: "Self-care means taking the time to do things"
+      ends_with: "discover what works best for you."
+      element_counts: {p: 4, ul: 1, li: 8, img: 0, iframe: 0}
+      bullet_count: 8
+    remove_sentences:
+      - exact_text: "Learn more about healthy practices for your mind and body ."
+        basis: "Exclude ... 'Learn more' link list (navigation); link destination kept in provenance (Q7)"
+excluded:
+  - description: "When should I seek professional help? (h2#part_8446)"
+    basis: "Exclude ... 'When should I seek professional help' symptom list"
+    marker_phrases: ["When should I seek professional help"]
+  - description: "How can I find help? (h2#part_8447)"
+    basis: "Exclude ... 'How can I find help' referral and crisis-contact section"
+    marker_phrases: ["How can I find help"]
+  - description: "Featured videos / Featured fact sheets / Learn more (h2#part_8630, #part_8485, #part_8450)"
+    basis: "Exclude ... embedded YouTube videos ... fact-sheet covers ... 'Learn more' link list"
+    marker_phrases: ["Featured videos", "Featured fact sheets", "Learn more about"]

@@ -1,0 +1,51 @@
+# Extraction rules: allow-list for nimh-psychotherapies (docs/extraction_plan.md rev. 3, §3.1).
+# Only the units named here may be emitted; anything else fails closed.
+schema_version: 1
+source_id: nimh-psychotherapies
+source_sha256: 376997e83ecd96769778e8d65180d43d28aeb1c1eca16bdb289352ee51218e87
+format: html
+rules_version: 1.0.0
+review_note_sha256: 421e1217de7635dddc8aea4b2e04902562ada8c5a2a618c8c5a4e7d7974b7c96
+published: {date: "2024-02", marker: "Last Reviewed: February 2024"}
+reading_order: [what-is, elements, choosing-therapist]
+rules:
+  - kind: html_section
+    rule_id: what-is
+    title: What is psychotherapy?
+    basis: "Use main article text only."
+    root: article#main_content_inner
+    heading: {level: 2, id: part_2490, text: "What is psychotherapy?"}
+    expect:
+      starts_with: "Psychotherapy (also called talk therapy) refers to"
+      ends_with: "school, or work."
+      element_counts: {p: 7, ul: 1, li: 4, h3: 1, img: 0, iframe: 0}
+  - kind: html_section
+    rule_id: elements
+    title: What are the elements of psychotherapy?
+    basis: "Use main article text only. (Sensitive-topic scanner quarantines this passage, plan C3.)"
+    root: article#main_content_inner
+    heading: {level: 2, id: part_2493, text: "What are the elements of psychotherapy?"}
+    expect:
+      starts_with: "A variety of psychotherapies have been shown"
+      ends_with: "used to treat specific disorders."
+      element_counts: {p: 4, ul: 1, li: 8, img: 0, iframe: 0}
+  - kind: html_section
+    rule_id: choosing-therapist
+    title: What should I look for in a therapist?
+    basis: "Use main article text only."
+    root: article#main_content_inner
+    heading: {level: 2, id: part_2494, text: "What should I look for in a therapist?"}
+    expect:
+      starts_with: "Therapists have different professional backgrounds"
+      ends_with: "other mental health professionals or approaches."
+      element_counts: {p: 4, ul: 1, li: 6, img: 0, iframe: 0}
+excluded:
+  - description: "How can I find a therapist? (h2#part_10802)"
+    basis: "Exclude ... therapist directory/referral content"
+    marker_phrases: ["How can I find a therapist"]
+  - description: "What are options for digital health care? (h2#part_10800)"
+    basis: "Plan Q1: not explicitly approved"
+    marker_phrases: ["digital health care"]
+  - description: "How can I learn more about mental health care? incl. Health hotlines (h2#part_10801)"
+    basis: "Exclude ... hotline section"
+    marker_phrases: ["How can I learn more about mental health care", "Health hotlines"]

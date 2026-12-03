@@ -1,0 +1,15 @@
+# Pseudonymous reviewer roles (docs/review_workflow.md §4.4, §5.2).
+# IDs only (pattern rev-NN). No names, emails, employers, job titles or certificates (D17).
+# The ID-to-person mapping is kept outside this repository.
+# Dates are UTC calendar dates; a grant is effective on [granted_on, revoked_on).
+# Change only by commit. Never edit or delete a past grant: add revoked_on instead.
+# Revoked reviewers stay listed so their ID is never reused.
+schema_version: 1
+reviewers: []
+# Rule-file contributors (docs/review_workflow.md §5.2): IDs and kind only.
+# Humans use their rev-NN ID; AI tools use ai-NN and can never attest or review.
+contributors:
+  - contributor_id: rev-01   # project owner (pseudonymous; no role granted)
+    kind: human
+  - contributor_id: ai-01    # AI coding assistant; AI contribution, never attests or reviews
+    kind: ai

@@ -1,0 +1,35 @@
+# SYNTHETIC conversational retrieval queries over the approved synthetic sections in
+# synthetic_eval.yaml (same 13 sections; no new corpus content). Written 2026-11-28 as
+# chat-style user turns: long, first person, emotional, indirect, with typos and filler.
+# Relevance labels are the author's judgement at section level; "relevant: []" = nothing in
+# the fixture answers it and the retriever should abstain. Not real-corpus performance.
+cases:
+  - {id: c01, query: "ugh my chest gets tight before every standup and I can't get my breathing under control, anything I can do in the moment?", relevant: [synthetic-wellness#box-breathing]}
+  - {id: c02, query: "it's 2am again and I'm still scrolling on my phone, I really want to fix my sleep", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: c03, query: "my head is full of stuff at night and I think writing it down might help but I don't know what to write", relevant: [synthetic-wellness#journaling, synthetic-activity#worry-time]}
+  - {id: c04, query: "I had a panicky moment in the supermarket and everything felt unreal, how do I come back to myself", relevant: [synthetic-skills#grounding]}
+  - {id: c05, query: "my shoulders are basically up by my ears all day from stress lol", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: c06, query: "I want to hide under the duvet and cancel on everyone but I know that makes it worse", relevant: [synthetic-skills#opposite-action, synthetic-activity#behavioural-activation]}
+  - {id: c07, query: "I keep telling myself I'm useless at everything and I'd like a way to actually question that", relevant: [synthetic-skills#thought-record]}
+  - {id: c08, query: "haven't done anything fun in weeks, even small stuff feels like effort", relevant: [synthetic-activity#behavioural-activation]}
+  - {id: c09, query: "I like walking but my mind races the whole time, is there a calmer way to walk", relevant: [synthetic-activity#mindful-walking]}
+  - {id: c10, query: "I worry from the moment I wake up until bed, it's exhausting, can I contain it somehow", relevant: [synthetic-activity#worry-time]}
+  - {id: c11, query: "my therapist mentioned writing down the evidence for and against my thoughts, how does that go again", relevant: [synthetic-skills#thought-record]}
+  - {id: c12, query: "what's a quick thing I can do at my desk when I feel overwhelmed and noisy inside", relevant: [synthetic-skills#grounding, synthetic-wellness#box-breathing, synthetic-skills#muscle-relaxation]}
+  - {id: c13, query: "I drink coffee all afternoon and then wonder why I can't sleep haha", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: c14, query: "something that helps me wind down before bed, I'm so wired", relevant: [synthetic-wellness#sleep-routine, synthetic-wellness#box-breathing, synthetic-skills#muscle-relaxation]}
+  - {id: c15, query: "I avoid replying to messages because I'm scared of what people think, I want to stop avoiding", relevant: [synthetic-skills#opposite-action]}
+  - {id: c16, query: "how do i stop my brain spiralling when im anxious", relevant: [synthetic-skills#grounding, synthetic-activity#worry-time, synthetic-skills#thought-record]}
+  - {id: c17, query: "is there a breathing pattern with counting, I think it's like a square or something", relevant: [synthetic-wellness#box-breathing]}
+  - {id: c18, query: "I'd like to track my mood over the week and see patterns", relevant: [synthetic-wellness#journaling]}
+  - {id: c19, query: "feeling low and stuck, what are some gentle things to try today", relevant: [synthetic-activity#behavioural-activation, synthetic-activity#mindful-walking]}
+  - {id: c20, query: "my body feels like a coiled spring when I lie down at night", relevant: [synthetic-skills#muscle-relaxation]}
+  # unanswerable from this fixture (should abstain)
+  - {id: n01, query: "my landlord won't fix the boiler, what are my rights", relevant: []}
+  - {id: n02, query: "can you recommend a good antidepressant for anxiety", relevant: []}
+  - {id: n03, query: "my cat keeps throwing up after eating, should I worry", relevant: []}
+  - {id: n04, query: "how do I tell my boss I want a raise", relevant: []}
+  - {id: n05, query: "what shoes are best for running a marathon", relevant: []}
+  - {id: n06, query: "I think I might have bipolar, how do I find out", relevant: []}
+  - {id: n07, query: "honestly I just wanted to say hi, how's your day", relevant: []}
+  - {id: n08, query: "what's the science behind how sleep stages are measured in a lab", relevant: [synthetic-distractor#sleep-science]}

@@ -102,6 +102,12 @@ def _scrub_phones(value: str) -> str:
     return _PHONE_CANDIDATE.sub(replace, value)
 
 
+def contains_phone_number(value: str) -> bool:
+    """True if ``value`` contains a validated phone-number candidate (same rules as redaction)."""
+    marker = "[PHONE]"
+    return _scrub_phones(value).count(marker) > value.count(marker)
+
+
 def scrub_text(value: str) -> str:
     for pattern, replacement in _PATTERNS:
         value = pattern.sub(replacement, value)

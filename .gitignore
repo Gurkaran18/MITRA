@@ -33,3 +33,9 @@ reports/*/raw/
 .DS_Store
 .idea/
 .vscode/
+
+# Advisory lock sidecars for the audit logs (never committed)
+data/processed/.*.lock
+
+# Local Claude Code settings
+.claude/

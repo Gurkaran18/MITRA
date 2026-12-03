@@ -15,15 +15,50 @@ dependencies = [
     "pydantic-settings>=2.6,<3",
     "structlog>=24.4,<26",
     "pyyaml>=6.0.2,<7",
+    "beautifulsoup4>=4.12,<5",  # MIT; HTML extraction with stdlib html.parser (plan §1.4)
+    "pdfplumber>=0.11,<0.12",  # MIT (pdfminer.six MIT); PDF regions (plan §1.4, Q5)
 ]
 
 [project.optional-dependencies]
+# Retrieval API (Phase 2): MIT / BSD-3.
+api = [
+    "fastapi>=0.115,<1",  # MIT (starlette BSD-3)
+    "uvicorn>=0.32,<1",  # BSD-3
+    "langgraph>=0.2,<2",  # MIT (langchain-core MIT); agent graph behind /mitra/respond
+    "langchain-core>=0.3,<2",  # MIT; LangChain retriever interface used by the graph
+    "httpx>=0.27,<1",  # BSD-3; moderation provider client, Streamlit API client
+]
+# Pinecone vector store (optional; default is in-memory). Apache-2.0.
+pinecone = ["pinecone>=5,<8"]
+# MongoDB conversation storage (optional; default is in-memory). Apache-2.0.
+storage = ["pymongo>=4.6,<5"]
+# Streamlit frontend. Apache-2.0.
+frontend = ["streamlit>=1.40,<2", "httpx>=0.27,<1"]
+# Semantic embeddings and cross-encoder reranking (Phase 2). Pulls torch (BSD-style,
+# Apache-2.0 parts), transformers / tokenizers / huggingface-hub / safetensors (Apache-2.0).
+semantic = [
+    "sentence-transformers>=3.3,<6",  # Apache-2.0; also provides transformers for the crisis classifier
+]
+# LLM-backed agents (optional): the official Anthropic SDK (MIT; jiter MIT, docstring-parser MIT).
+llm = [
+    "anthropic>=1,<2",  # MIT
+    "openai>=1.50,<3",  # Apache-2.0
+]
 dev = [
     "pytest>=8.3,<9",
     "pytest-cov>=5,<7",
     "ruff>=0.8,<1",
     "mypy>=1.13,<2",
     "types-PyYAML>=6.0,<7",
+    "httpx>=0.27,<1",  # BSD-3; FastAPI TestClient
+    "fastapi>=0.115,<1",  # API tests and type checking (same pin as the 'api' extra)
+    "langgraph>=0.2,<2",  # graph tests and type checking
+    "anthropic>=1,<2",  # LLM adapter type checking (tests use fakes, never the network)
+    "openai>=1.50,<3",  # OpenAI adapter type checking (fakes only)
+    "langchain-core>=0.3,<2",
+    "pinecone>=5,<8",  # adapter type checking (fake index in tests)
+    "pymongo>=4.6,<5",  # storage tests (local mongod when available)
+    "streamlit>=1.40,<2",  # frontend AppTest
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -36,6 +71,9 @@ addopts = "-ra --strict-markers --strict-config"
 markers = [
     "llm: needs a real LLM API key (excluded from CI by default)",
     "integration_live: needs live external services",
+    "local_corpus: needs the acquired source files in data/raw (skips if missing or changed)",
+    "semantic_model: needs the pinned Hugging Face models in the local cache (skips otherwise)",
+    "mongodb_local: needs a local MongoDB at MITRA_TEST_MONGODB_URI (skips otherwise)",
 ]
 
 # ---------------- ruff ----------------

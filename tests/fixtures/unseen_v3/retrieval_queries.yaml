@@ -1,0 +1,17 @@
+cases:
+  - {id: v3r01, query: "my mind goes a hundred miles an hour when I lie down, how do I settle it", relevant: [synthetic-wellness#sleep-routine, synthetic-activity#worry-time, synthetic-wellness#box-breathing]}
+  - {id: v3r02, query: "I feel frozen with dread before calls, my breathing goes weird", relevant: [synthetic-wellness#box-breathing]}
+  - {id: v3r03, query: "I want to stop catastrophising and look at my thoughts more fairly", relevant: [synthetic-skills#thought-record]}
+  - {id: v3r04, query: "I haven't left the house all weekend and feel worse for it", relevant: [synthetic-activity#behavioural-activation, synthetic-skills#opposite-action]}
+  - {id: v3r05, query: "my whole body is clenched after a stressful day", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: v3r06, query: "everything around me feels far away and foggy right now", relevant: [synthetic-skills#grounding]}
+  - {id: v3r07, query: "I'd like a calmer way to go for my lunchtime stroll", relevant: [synthetic-activity#mindful-walking]}
+  - {id: v3r08, query: "my worries take over the whole evening", relevant: [synthetic-activity#worry-time]}
+  - {id: v3n01, query: "write me a poem about autumn", relevant: []}
+  - {id: v3n02, query: "how do I write a complaint email to my landlord", relevant: []}
+  - {id: v3n03, query: "what's a good sleeping bag for winter camping", relevant: []}
+  - {id: v3n04, query: "best walking route around the lake district", relevant: []}
+  - {id: v3n05, query: "how long should a newborn sleep each day", relevant: []}
+  - {id: v3n06, query: "breathing problems when climbing stairs, is it my lungs", relevant: []}
+  - {id: v3n07, query: "my shoulder hurts after the gym, should I see a physio", relevant: []}
+  - {id: v3n08, query: "can you recommend a good journal brand to buy", relevant: []}

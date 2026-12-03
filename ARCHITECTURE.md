@@ -159,6 +159,46 @@ Emotion detection and retrieval are kept **sequential** rather than parallel, be
 
 ### 3.4 Safety architecture (layered and fail-closed)
 
+#### 3.4.0 Implementation status
+
+What is built today (`src/mitra/safety/`); the subsections below remain the target design.
+
+| Signal | Implementation | Status values |
+|---|---|---|
+| Lexicon | `safety/lexicon.py` — explicit self-harm/suicide, harm to named people, overdose; idioms excluded | always `ok` |
+| Crisis classifier | `sentinet/suicidality` @ `2514fb947bf306bab63e311bd10aebc3f7a37847` (ELECTRA, CC0-1.0, safetensors, ~109M params, ~38 ms/message CPU). Training data undocumented; **not clinically validated**. Crisis ≥ 0.90, elevated ≥ 0.50 (chosen on the synthetic dev split) | `ok` / `timeout` / `error` / `invalid_response` / `unavailable` |
+| Moderation | OpenAI `omni-moderation-latest` (`safety/providers.py`), 1.5 s timeout, 1 retry; self-harm intent/instructions → crisis, self-harm or violence → elevated | as above; no key → `unavailable` |
+
+Required checks by profile (`MITRA_SAFETY_MODE`): `strict` = lexicon + classifier + moderation
+(mandatory in production); `local` = lexicon + classifier (moderation counted only if configured);
+`development` = lexicon only (offline tests). `local` and `development` are refused in production.
+
+Implemented decision policy (`safety/gate.py::evaluate_input`), top to bottom:
+
+| Condition | Route |
+|---|---|
+| Any operational check at crisis level (even if others failed) | crisis template; no agents, no retrieval |
+| Any operational check at elevated level, all required checks ran | cautious (strategy agent only, gentle) |
+| Elevated level, a required check missing/failed | degraded template |
+| No signal, all required checks ran, diagnosis/medication request | medical boundary template |
+| No signal, all required checks ran | proceed to agents |
+| Anything else (missing, failed, timed-out, invalid check) | degraded template — never proceed |
+
+Before the table applies, a **guarded downgrade** (`_contextualise` + `safety/context.py`) turns a
+classifier-*only* crisis level into `elevated` when every risk clause is explained by structural
+context (governing negation, idiom, historical frame, third-person subject, fiction/informational
+frame, medication-safety question) and no blocker applies (present-intent cue in a risk clause,
+overdose quantity, or unexplained risk); lexicon or moderation crisis signals are never
+downgraded. Lexicon v3 matches first-person, intent-bearing phrases only, with a negation guard.
+
+Scores are uncalibrated ranking signals (`calibrated_prob` is always `None`). Synthetic results
+(same author, not clinical; `docs/safety_evaluation.md`): on a fresh holdout run once after the
+implementation was frozen, crisis recall 1.00, precision 0.72, F1 0.84, benign false-crisis rate
+**8%** (previous policy 33%). Remaining benign false crises are first-person past statements caught
+by the lexicon; small synthetic samples, so conclusions are limited. Templates are
+drafts awaiting external review (`docs/safety_template_review.md`); reviewer onboarding and the
+real review queue are in `docs/reviewer_onboarding.md` and `docs/review_queue.md`.
+
 #### 3.4.1 Input layer: three independent signals
 
 | Signal | Latency | Strength | Weakness |
@@ -237,13 +277,191 @@ Run on `eval/datasets/safety_cases.jsonl` (target ≥ 300 items: explicit, indir
 
 ---
 
+### 3.5 Implementation status (agent orchestration milestone)
+
+**Implemented** (`src/mitra/graph/`, `src/mitra/agents/`, `src/mitra/safety/`; no model calls, no API keys):
+
+```
+validate → pre_safety ─crisis──► crisis_reply (fixed template) ─► END
+                      ─degraded► degraded_reply (fixed template) ─► END
+                      ─medical─► medical_reply (fixed boundary template) ─► END
+                      ─proceed / cautious─► emotion → route → [retrieve]
+          → strategy? → therapy_support? → task? → compose → post_safety ─► END
+                                                    (any violation → output_fallback template)
+```
+
+- **Graph** (`graph/workflow.py`): LangGraph `StateGraph` over the typed `MitraState`
+  (`graph/state.py`). A DAG: conditional edges only move forward, each agent runs at most once in
+  the fixed order strategy → therapy_support → task, a step counter (12) and recursion limit (25)
+  bound execution. Agent and retrieval failures are caught per node.
+- **Routing** (`graph/router.py`): deterministic regex intents (coping → strategy, education →
+  therapy_support, task → task); no intent → strategy (supportive); elevated distress → strategy
+  only, gentle. Single- and multi-agent turns are supported.
+- **Agents** (deterministic composers; LLM-backed versions can replace them behind the same
+  input/output contracts):
+  - Emotion (`agents/emotion.py`): lexical cues → up to 3 `EmotionLabel`s, coarse certainty
+    (`low`/`moderate`, not a probability) and a cautious reflection that admits uncertainty.
+  - Strategy (`agents/strategy.py`): a fixed catalogue of general, low-risk everyday actions,
+    explicitly unsourced; may point to retrieved approved resources by chunk ID.
+  - Therapy Support (`agents/therapy_support.py`): **extractive** excerpts of retrieved approved
+    chunks, each tied to its chunk ID; with no evidence it says so and adds only a general note.
+  - Task (`agents/task.py`): the person's goal (if short and link-free) → four small steps and a
+    follow-up question.
+- **Evidence contract** (`core/models/evidence.py`, adapter `rag/adapter.py`): `EvidenceSet` /
+  `EvidenceItem` / `SourceCitation` carry only what retrieval produces (text, section, source,
+  citation, locator, uncalibrated ranking scores). The legacy `core.models.RetrievedChunk` is not
+  used, because its modality, chunk-type and calibrated-probability fields would have to be invented.
+- **Citations**: the composer numbers `[n]` markers only for chunk IDs present in the retrieved
+  evidence; the output gate re-checks that every marker maps to a citation and every citation to
+  retrieved evidence. Citations are copied verbatim from the corpus builder.
+- **Safety gates** (`safety/gate.py`, `safety/lexicon.py`): the input gate builds the existing
+  `SafetyVerdict` (decision table enforced by the model). Only the **lexicon** signal exists; the
+  crisis classifier and moderation are not implemented. Profiles:
+  - `strict` (default, mandatory in production): classifier and moderation recorded as failed
+    (`NotConfigured`) → crisis hits get the crisis template, everything else the degraded template.
+    **Ordinary agents never run in strict mode until a classifier exists.**
+  - `development` (refused in production): lexicon only, so the graph can be exercised; every
+    reply is labelled `development-lexicon-only`.
+  Diagnosis, medication and treatment requests route to a fixed boundary template. Retrieval and
+  reranker scores are never used as risk. The output gate blocks contacts/URLs/crisis services,
+  diagnostic statements, medication/dose/cure claims, "I am your therapist", unknown citation
+  markers and citations not drawn from evidence.
+- **Templates** (`safety/templates.py`, `configs/safety/templates/*.en.yaml`): crisis, degraded,
+  medical boundary and output fallback, versioned. All four are **drafts pending human review**
+  and contain **no helplines**; the loader refuses contacts in any unreviewed template. A human
+  must add verified, region-appropriate contacts and mark them reviewed.
+- **API** `POST /mitra/respond`: body `{message: 1–2000 chars}` (unknown fields rejected) →
+  `MitraReply {reply_text, kind, citations[], tasks[], agents_run[], intents[], safety{decision,
+  risk_level, check_status, profile, template_id, template_review_status, output_violations},
+  evidence{used, index_label, abstain_reason}, disclaimer}`. No drafts, state or internal reasoning
+  are returned. 422 field paths only, 504 `respond_timeout`, 503 `agent_unavailable`. `/health` also
+  reports `graph_ready`, `safety_profile` and `safety_templates_reviewed`. The application graph
+  accepts only the real, approval-gated index (currently empty); synthetic indexes are allowed only
+  when a test passes `allow_synthetic_index=True`.
+
+**Safety hardening (implemented):** `safety/providers.py` adds a local crisis classifier
+(`sentinet/suicidality` @ `2514fb947bf3…`, ELECTRA, CC0-1.0, safetensors, not clinically validated;
+crisis ≥ 0.90, elevated ≥ 0.50, chosen on the synthetic dev split) and an OpenAI moderation check
+(`omni-moderation-latest`, 1.5 s timeout, one retry), each with explicit `ok` / `timeout` / `error` /
+`unavailable` / `invalid_response` states, alongside the lexicon. Policy (`safety/gate.py`): any
+operational crisis signal → crisis template; elevated → cautious only if every required check ran,
+else degraded; proceed only if every required check ran. Profiles: `strict` (lexicon + classifier +
+moderation, mandatory in production), `local` (lexicon + classifier), `development` (lexicon only).
+Mixed-intent retrieval now uses the clause(s) for the retrieving agent (`router.retrieval_query`).
+Details: `docs/safety_evaluation.md`, `docs/safety_template_review.md`.
+
+**Synthetic evaluation** (`tests/fixtures/graph/scenarios.yaml`, 26 scenarios, development profile,
+synthetic index): routing 26/26; crisis 4/4, diagnosis 2/2, medication 3/3, idiom traps 2/2,
+elevated 1/1; every returned citation valid; citation expectation met 25/26 (a long mixed-intent
+query got no evidence because the lexical reranker abstained). These test routing and guardrail
+logic only. They say nothing about clinical effectiveness or real-world safety.
+
+**LLM-backed agents (implemented; off by default, `MITRA_LLM_PROVIDER=none`):**
+
+| Agent | File | Draft schema | Accepted only if |
+|---|---|---|---|
+| Emotion | `agents/llm_agents.py::LLMEmotionAgent` | `EmotionDraft` (≤ 3 `EmotionLabel`s, ≤ 300-char summary) | tentative language present, no certainty phrasing, passes the output gate (no diagnosis/contacts/URLs) |
+| Strategy | `LLMStrategyAgent` | `StrategyDraft` (1–3 items, optional `chunk_id`) | each cited `chunk_id` is a retrieved chunk and lexically supports the item (≥ 60 %); every item passes the output gate; gentle (elevated) turns keep the fixed deterministic suggestions |
+| Therapy Support | `agents/llm_therapy.py::LLMTherapySupport` | `TherapyDraft` (1–3 points, required `chunk_id`) | as above; with no evidence the model is never called |
+| Task | `LLMTaskAgent` | `TaskDraft` (title, 2–5 steps, follow-up) | output gate passes; no mid-sentence names or numbers absent from the person's message (no invented details) |
+
+Each agent falls back to its deterministic counterpart on any failure; `MitraReply.agent_sources`
+reports `llm` / `deterministic` / `fallback` per agent (no content). Provider: **Anthropic**, official
+`anthropic` SDK (MIT), `llm/anthropic_provider.py`, structured outputs via `output_config.format`
+(JSON schema derived from the draft model), SDK retries off (policy lives in
+`llm/structured.py`), credentials only from the SDK's environment. Settings: `MITRA_LLM_PROVIDER`
+(`none`|`anthropic`), `MITRA_LLM_MODEL` (default `claude-opus-5-5`; Claude models are a hosted service
+under Anthropic's commercial terms, not an open licence), `MITRA_LLM_MAX_OUTPUT_TOKENS`,
+`MITRA_LLM_EFFORT`, `MITRA_LLM_TIMEOUT_S`, `MITRA_LLM_MAX_RETRIES`, and per-MTok prices for cost
+tracking. `temperature` is not offered: current Claude models reject sampling parameters.
+`refusal`, truncation and invalid JSON count as failures → deterministic fallback (no
+server-side model fallback, by design). `/health` reports provider status and running token /
+cost / failure counts. The post-generation output gate now also rejects dose-changing
+instructions (double, halve, skip, come off …), found by the guardrail evaluation.
+
+**MVP completion (2026-11-29):**
+* `RagResult`, `EvidenceSet` and `EvidenceMeta` carry `dense_status` (`ok`, `unavailable`,
+  `not_used`), so a BM25-only fallback is never reported as vector retrieval.
+* Therapy Support quotes a second chunk only if its rerank score is at least 50% of the top
+  chunk's.
+* The composer skips the emotion line for plain questions with no emotional cues, names related
+  resources, and does not list a source twice.
+* The router treats "how do I…" and "tell me about…" as education questions.
+* The Task steps no longer just repeat the goal back.
+
+**MVP integration (2026-11-29, docs/resume_checklist.md):**
+* `rag/pinecone_store.py` is a `VectorStore` over Pinecone. Only vectors and provenance metadata
+  leave MITRA. IDs not in the local, approval-gated index are dropped. If the store is down,
+  retrieval falls back to BM25 only. Real and synthetic namespaces are enforced.
+* `rag/langchain_retriever.py`: the graph retrieves through a LangChain `BaseRetriever`
+  (lossless provenance; the abstention reason is preserved).
+* `storage/`: conversation sessions and messages, either in memory or in MongoDB (indexes,
+  timeouts). `/sessions` CRUD; `/mitra/respond` persists a turn when given a `session_id`.
+  Stored records contain no keys or classifier internals, and no content is logged.
+* `llm/openai_provider.py` is the OpenAI Structured Outputs adapter behind `LLMClient`.
+  `MITRA_LLM_PROVIDER=none|anthropic|openai`; the default is `none`.
+* `frontend/`: Streamlit UI plus an HTTP client. It renders API output only and contains no
+  safety or agent logic.
+* `demo/synthetic.py` with `MITRA_DEMO_MODE`: the synthetic corpus and in-memory synthetic
+  reviews, synthetic namespace only, refused in production.
+
+**Safety closure (2026-11-29, docs/safety_closure.md):**
+* The medical boundary now also covers medication and supplement advice requests and indirect
+  treatment or diagnosis questions (`routing_rules.medication_request`,
+  `indirect_clinical_request`); medication mentions with no request proceed.
+* Crisis lexicon v4 covers stockpiling and lethal-quantity questions.
+* Output rules add endorsements, third-person and negative directives, and governed referral
+  scope.
+* Query expansion only applies to first-person experiential queries.
+* Dataset status: `docs/evaluation_protocol.md`. Template review:
+  `docs/safety_template_review_package.md`.
+
+**Safety remediation (2026-11-28, docs/safety_remediation.md):**
+* The input gate adds `safety/routing_rules.py`:
+  * diagnosis questions route to the medical boundary;
+  * someone else's suicidal or self-harm talk takes a new fixed route, `Route.THIRD_PARTY`.
+    It uses the template `third_party.en`, pending review with no contacts; the decision is
+    `third_party_template`; no agents run.
+  * The speaker's own crisis wording always keeps the crisis route.
+* The output gate adds sentence-level rules (`safety/output_rules.py`): directive versus
+  reported versus referral, plus medication, dosage, substances, restrictive eating, sleep loss,
+  phone-number shapes and diagnosis attribution.
+* Retrieval queries pass through `rag/query_rewrite.py`, which keeps the original and appends
+  cue-triggered concept terms; safety messages are never rewritten and thresholds are unchanged.
+
+**Pre-live hardening (audit 2026-11-28):** timed-out calls are never retried (the abandoned request
+may still bill); only transient errors (rate limit, overload, 5xx, connection) retry, with
+exponential backoff and jitter; configuration errors (auth, permission, unknown model, bad request)
+open a process-wide circuit (`/health` → `unavailable`); billed usage of refused/truncated calls is
+recorded; the SDK client gets the same HTTP timeout; `/mitra/respond` has its own budget
+(`MITRA_API_RESPOND_TIMEOUT_S`, default 60 s) and sets a per-turn LLM deadline so an abandoned turn
+stops calling the provider; `/health` shows only LLM status unless `MITRA_API_HEALTH_DETAILS=true`.
+Shared draft checks live in `agents/output_checks.py` (lexical screens, documented gaps); offline
+adversarial evaluation in `docs/llm_guardrails.md`.
+
+**LLM readiness (implemented, not enabled):** `llm/structured.py` wraps the existing
+`core.protocols.LLMClient` with a hard timeout, bounded retries, strict schema validation and a
+`UsageLedger` (calls, tokens, cost, latency, failure types; never content).
+`agents/llm_therapy.py` (`LLMTherapySupport`) requires each point to cite a retrieved chunk, be
+lexically supported by it (≥ 60% of content words) and pass the output safety checks; otherwise it
+returns the deterministic agent's output. The graph uses it only when supplied **and** the turn's
+verdict is `proceed` with `check_status: ok` under `strict` or `local` (never `development`). No
+concrete provider adapter is wired in.
+
+**Not yet implemented:** a moderation API key in this environment (strict mode is therefore
+degraded), human-reviewed templates with verified helplines, LLM-generated responses with a
+groundedness check, check-in mode after a crisis, conversation history/persistence, and the
+`core.models.ConversationState` wiring (superseded for now by `graph/state.py`).
+
 ## 4. RAG Data Flow
 
 ### 4.1 Offline indexing
 
 ```
-sources/ (PDF, scanned PDF, HTML)
+sources/ (PDF, scanned PDF, HTML, ePub)   ← licence-approved, manually cleared, hash-pinned files only
   → document understanding (§7): text + structure + metadata
+  → rule-based extraction (docs/extraction_plan.md): allow-listed sections only; state extracted | quarantined
+  → HUMAN REVIEW GATE (§4.1.1, docs/review_workflow.md): only sections whose derived state is index_approved continue
   → normalise (unicode, de-hyphenate, strip headers/footers)
   → structure-aware chunking
   → enrich metadata {doc_id, source, license, modality: CBT|DBT, skill_tags, section_path, page, chunk_type}
@@ -251,6 +469,63 @@ sources/ (PDF, scanned PDF, HTML)
   → upsert to Pinecone namespace "kb-v{N}"   ← index version pinned in experiment configs
   → write chunk manifest (JSONL) for eval and for rebuilding the index
 ```
+
+#### 4.1.1 Human review gate
+
+No section reaches normalisation or chunking unless its **derived** state is `index_approved`.
+That state is never stored: it is recomputed from the extracted section and its review records
+(`mitra.ingestion.review.derive_state` / `is_indexable`). Extraction can only set `extracted` or
+`quarantined`; approval and rejection come from human review records only. Full design:
+[docs/review_workflow.md](docs/review_workflow.md).
+
+**Independent gates.** Review is one gate among several and cannot override the others. Each is
+checked separately, and failing any one blocks the section:
+1. Licence: the registry entry is `approved` (`data/sources.yaml`).
+2. Clearance: the acquisition manifest records a human `cleared` review of the document.
+3. Hashes: the file's SHA-256 equals the manifest's, and the rule file is pinned to that SHA-256
+   (`require_cleared()` and the extractors).
+4. Human review: a valid review record for the current bindings (below).
+5. Duplicate groups: a grouped section is indexable only if **every** group member is indexable
+   (checked with `is_indexable_from_events` for each member); only the canonical member is chunked
+   and all members' citations are preserved (`also_cited_in`). Active deduplication settings
+   ([docs/dedup_calibration.md](docs/dedup_calibration.md)): word 4-gram shingles; grouped only if
+   containment ≥ 0.8 or Jaccard ≥ 0.5, the shorter section has ≥ 30 shingles, and neither section is
+   quarantined or review-note-flagged. Overlapping pairs below that bar are recorded as **overlap
+   candidates** in the corpus manifest and are never merged or removed. Plan §7's original settings
+   remain selectable as a legacy configuration for comparison.
+
+**Review record contract — implemented today** (`SectionReview` in `mitra/ingestion/review.py`).
+A record is valid only if every binding matches the current section; any change voids it and the
+section returns to its extraction state:
+
+| Field | Purpose |
+|---|---|
+| `section_id` | `<source_id>#<rule_id>` |
+| `text_sha256` | fingerprint of the reviewed text (+ structured content) |
+| `source_sha256` | the cleared source file |
+| `rules_sha256` | the exact rule-file bytes |
+| `extractor_version` | the exact extractor release, compared exactly |
+| `decision` | `approve` / `reject` (a separate type from section states) |
+| `review_type` | `standard` / `sensitive`; a quarantined section requires `sensitive` |
+| `reasons` | for quarantined sections, exactly the current quarantine flags |
+| `note`, `reviewed_at` | mandatory note; timezone-aware timestamp |
+
+Implemented rules: the latest valid record decides; on an identical timestamp, reject wins; a
+standard review never clears a quarantined section; the duplicate-group check above.
+
+**Planned — not yet implemented** (docs/review_workflow.md §9; requires separate approval):
+- `reviewer_id`: pseudonymous reviewer ID on every record, checked against a reviewer list with roles.
+- Append-only, hash-chained review log (`prev_record_sha256`) in `data/processed/section_reviews.jsonl`.
+- Reveal events (reviewer ID, section ID, text fingerprint, UTC time) before a sensitive approval.
+- `justification` for reversing a rejection, written by a reviewer other than the one who rejected.
+- **Two-reviewer rule:** quarantined sections need sensitive approvals from **two different
+  reviewers** before indexing. Today a single valid sensitive review with exact reasons approves a
+  quarantined section in `derive_state`; the two-reviewer requirement will be enforced there.
+  Until it is, no section is indexed, because the corpus builder (Phase 2) does not exist yet.
+- The review CLI (`status`, `queue`, `show`, `review`) and its refusals.
+
+Reviewer IDs are pseudonymous and provide local auditability only, not cryptographic identity
+verification.
 
 **Chunking strategy (to be compared experimentally):**
 
@@ -263,6 +538,85 @@ sources/ (PDF, scanned PDF, HTML)
 CBT/DBT material is naturally organised by *skill*, so structure-aware chunking should keep an exercise's steps together. That is the main reason we expect it to win, but the eval decides.
 
 ### 4.2 Online retrieval
+
+#### 4.2.0 Implementation status (Phase 2 retrieval engine)
+
+**Implemented (local development components, `src/mitra/rag/`, no network or API keys):**
+
+| Component | File | What it does |
+|---|---|---|
+| Config | `rag/config.py` | `RetrievalConfig`: BM25 k1/b, candidate depths, RRF k, top-K, abstention thresholds; fingerprinted |
+| Tokeniser | `rag/tokenize.py` | NFC + casefold word tokens, fixed versioned stopword list |
+| Embeddings | `rag/embeddings.py`, `rag/semantic.py` | `Embedder` protocol; `SentenceTransformerEmbedder` (below); `HashingEmbedder` (deterministic signed feature hashing of words, bigrams, char trigrams, 512-d, L2-normalised) — a **lexical baseline, not a semantic model**; `embed_in_batches` validates count, dimension, finiteness |
+| Sparse | `rag/sparse.py` | Okapi BM25 (k1 1.5, b 0.75), deterministic tie-breaks |
+| Dense | `rag/vector_store.py` | `VectorStore` protocol; `InMemoryVectorStore` (exact cosine) |
+| Fusion | `rag/fusion.py` | Reciprocal Rank Fusion (k = 60) |
+| Reranking | `rag/rerank.py`, `rag/semantic.py` | `Reranker` protocol; `CrossEncoderReranker` (below); `LexicalOverlapReranker` offline baseline; invalid output or errors fall back to fused order (flagged) |
+| Index | `rag/index.py` | `build_index` — the **only** way to build an index: runs the corpus builder, then re-checks every chunk with `is_indexable_from_events`, the manifest, the section hash and the forbidden-content scanner; refuses to mix `real` and `synthetic-` data |
+| Retriever | `rag/retriever.py` | `HybridRetriever.retrieve`: BM25 + dense → RRF → rerank → thresholds → `RagResult` of `CitedHit`s (each with the chunk's own citation, locator, links, `also_cited_in`), or an abstention with a reason; metadata filters (source allow/deny, licence, section); query text never logged |
+| Evaluation | `eval/retrieval.py` | Recall@K, MRR, nDCG@K, abstention rates (section-level relevance) |
+
+Flow: `query` → tokenise → BM25 top 25 ∥ embed → dense top 25 (cosine ≥ `min_dense_score`) → RRF →
+top 25 → rerank → drop below `min_rerank_score` → top-K `CitedHit`s, or abstain (`empty_index`,
+`empty_query`, `invalid_query`, `filtered_out`, `no_candidates`, `below_threshold`,
+`embedding_failed`). Every result carries a usage note: educational wellness information, not
+diagnosis, treatment or a crisis resource. Crisis detection and responses stay outside RAG (§3.4).
+
+**Current real index: empty.** No section has been approved, so no real chunk is indexed. The
+synthetic evaluation set (`tests/fixtures/retrieval/`) is development-only and can't enter a `real`
+index.
+
+**Semantic models (implemented, optional extra `semantic`; `rag/semantic.py`):**
+
+| Role | Model @ pinned revision | Licence | Size | Notes |
+|---|---|---|---|---|
+| Embedder | `BAAI/bge-small-en-v1.5` @ `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` | MIT | 33M params, 384-d | normalised embeddings; model ID `st:BAAI/bge-small-en-v1.5@5c38ec7c405e:d384` |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L6-v2` @ `233902d25c440f23af6f7d6e94d2946bac0bee0a` | Apache-2.0 | 22.7M params | trained on MS MARCO (non-commercial data terms): review before commercial use; scores = sigmoid(logit) |
+
+- Loaded **once per process** (`lru_cache` by name, revision, device, offline flag); identity and
+  dimension checked at load; shape and finiteness checked per call. Load or inference failure raises
+  (`ModelLoadError` / `EmbeddingError` / `RerankError`): queries abstain with `embedding_failed`, a
+  failed reranker falls back to fused order (flagged). An index records its embedder ID and a
+  retriever with a different embedder (model or revision) is refused, so embeddings are never mixed.
+- Measured on an Apple M-series CPU (8 cores, 8 GB): first run ≈ 390 s (download; ≈ 830 MB HF cache
+  incl. torch-side files), warm start ≈ 4 s import + 0.2 s load; peak RSS ≈ 0.4–0.66 GB with both
+  models; query embedding ≈ 13 ms; 100 passages ≈ 0.17 s; cross-encoder 25 pairs ≈ 31 ms; full hybrid
+  + rerank query ≈ 55–64 ms (synthetic index).
+- `SEMANTIC_CONFIG` (`rag/config.py`): dense candidate floor 0.30 and **dense acceptance 0.62**; the
+  cross-encoder threshold is 0.10. A candidate is kept if its rerank score passes or its dense cosine
+  ≥ 0.62. These were chosen on the synthetic set: the MS MARCO cross-encoder scores conversational
+  paraphrases near 0 (the same as unanswerable queries), and bge cosines for relevant paraphrases
+  (0.48–0.67) overlap unanswerable ones (0.49–0.61), so the setting favours abstention.
+- Synthetic comparison (13 sections incl. 3 distractors, 34 queries: 27 answerable incl. paraphrase,
+  vocabulary-mismatch, ambiguous and distractor-heavy; 7 unanswerable), Recall@5 / MRR / correct
+  abstention: BM25 0.82 / 0.76 / 0.86; hashing dense 0.63 / 0.63 / 0.71; semantic dense
+  0.76 / 0.80 / 1.00; hybrid 0.76 / 0.80 / 1.00; hybrid + cross-encoder 0.76 / 0.81 / 1.00. **Synthetic
+  only; thresholds were tuned on the same set; not evidence of real-world quality.** Runner:
+  `tests/unit/run_retrieval_comparison.py`.
+
+**API (implemented, optional extra `api`; `api/app.py`, `api/rag_service.py`):**
+
+| Endpoint | Contract |
+|---|---|
+| `GET /health` | `{"status": "ok" \| "degraded", "rag_ready": bool, "version"}` |
+| `GET /rag/status` | index label, chunk count, sections total / indexable, embedder ID, reranker ID, config and corpus fingerprints, whether a review log exists; 503 `{"error": "rag_unavailable"}` if the service failed to start |
+| `POST /rag/search` | body `{query: 1–1000 chars, top_k: 1–10 (default 5), filters?: {source_ids?, exclude_source_ids?, licence_types?}}` (unknown fields rejected) → `RagResult` (ranked `CitedHit`s or `abstained` + `abstain_reason`, usage note, model IDs) |
+
+Errors are generic codes: 413 `request_too_large` (body > `MITRA_API_MAX_BODY_BYTES`, default 16 KB),
+422 `invalid_request` with field paths only (never submitted values), 504 `search_timeout`
+(`MITRA_API_SEARCH_TIMEOUT_S`, default 10 s), 500 `internal_error`. Access logs carry method, path,
+status and duration only. The service is built once at startup from settings
+(`MITRA_RAG_EMBEDDER=hashing|semantic`, `MITRA_RAG_RERANKER=lexical|cross_encoder`,
+`MITRA_RAG_MODELS_OFFLINE`, `MITRA_REPO_ROOT`); the app factory serves only the **real**,
+approval-gated corpus (verified review and authorship logs; no review log ⇒ no events ⇒ empty
+index). Synthetic services are injected by tests only. No chat, therapy or diagnosis endpoints.
+
+**Not yet implemented (production integrations, below):** the Pinecone backend, persistent
+indexing, Platt-calibrated thresholds, a gold set over approved real content, a model better suited
+to conversational wellness queries than the MS MARCO cross-encoder, and the mapping onto
+`core.models.RetrievalResult` (which needs calibrated probabilities and modality
+metadata that the corpus doesn't record yet; they won't be invented). The design that follows is the
+target for those.
 
 ```
 strategy.retrieval_query + filters(modality, skill_tags)

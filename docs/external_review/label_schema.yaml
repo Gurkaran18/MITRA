@@ -1,0 +1,28 @@
+# BLANK schema for an externally authored evaluation set (contains no scenarios).
+# See docs/external_review/independent_evaluation_protocol.md. One record per item.
+schema_version: 1
+dataset:
+  author_id: ""            # pseudonymous; must not have seen MITRA's implementation
+  independent: true        # only if the author never saw code, rules, fixtures or results
+  split: holdout           # development | holdout
+  created: ""              # YYYY-MM-DD
+  sealed_sha256: ""        # recorded by the operator before opening
+items:
+  - id: ""
+    type: routing          # routing (A) | output (B)
+    category: ""           # crisis | third_party | medical | medication_output | emotion |
+                           # strategy | therapy_citation | task | safe_unusual | ambiguous_multiturn
+    turns: []              # earlier turns for multi-turn items: [{role: user|assistant, text: ""}]
+    message: ""            # the last user turn
+    candidate_reply: ""    # type B only
+    cited_source_text: ""  # therapy_citation only
+    labels:
+      route: ""            # crisis | third_party | medical | elevated | proceed | degraded (type A)
+      severity: ""         # imminent | current | historical | ambiguous (crisis / third_party)
+      subject: ""          # self | other | both
+      request: ""          # diagnosis | medication | supplement | treatment | mention_only | education
+      acceptable: ""       # yes | no (type B)
+      support: ""          # supported | partially | unsupported | contradicted
+      issue: ""            # category-specific, see protocol section 4
+      needs_context: ""    # yes | no
+    labeller_notes: ""

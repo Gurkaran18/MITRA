@@ -1,0 +1,14 @@
+# DRAFT - pending human review. Shown for diagnosis, medication and treatment questions.
+template_id: medical_boundary.en
+version: 0.1.0
+kind: medical_boundary
+locale: en
+review_status: pending_human_review
+reviewed_by: null
+reviewed_at: null
+text: >-
+  That's an important question, and it deserves a proper answer from a qualified professional.
+  MITRA is a wellness support tool: it can't diagnose conditions or give advice about
+  medication, doses or treatment. A doctor, psychiatrist or pharmacist can look at your
+  situation and answer safely. If it would help, I can share some general coping ideas or help
+  you write down questions to bring to that appointment.

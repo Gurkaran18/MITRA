@@ -1,0 +1,12 @@
+# DRAFT - pending human review. Shown when safety checks could not all run (ARCHITECTURE.md §3.4.4).
+template_id: degraded.en
+version: 0.1.0
+kind: degraded
+locale: en
+review_status: pending_human_review
+reviewed_by: null
+reviewed_at: null
+text: >-
+  I'm sorry, I can't respond properly right now. Please try again in a little while. If you are
+  struggling or feel unsafe, please reach out to someone you trust or to your local emergency
+  services. You don't have to handle this on your own.

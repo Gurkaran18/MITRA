@@ -1,0 +1,54 @@
+# Extraction rules: allow-list for nimh-borderline-personality-disorder (docs/extraction_plan.md rev. 3, §3.4).
+# Only two paragraphs of ch001.xhtml are ever emitted: Psychotherapy p[3] (DBT) and p[4] (CBT).
+# The file has no stable ids for these, so heading text + exact paragraph count + unique
+# starting text must all agree. Both sections are quarantined (plan C2).
+schema_version: 1
+source_id: nimh-borderline-personality-disorder
+source_sha256: d3a04d0d7d23127c4c180c29c0575cd19a4ad1620ec836f3d37517fd0b152451
+format: epub
+rules_version: 1.0.0
+review_note_sha256: 5c23671f51f8f56480476dc464ed3ceeb90f4fbbe1283917dfe3ee8d4da91db1
+identifier: "NIH Publication No. QF 17-4928"
+reading_order: [dbt, cbt]
+rules:
+  - kind: epub_paragraph
+    rule_id: dbt
+    title: "Dialectical Behavior Therapy (DBT)"
+    basis: "Use ONLY the DBT and CBT description paragraphs in the 'Psychotherapy' section."
+    file: ch001.xhtml
+    heading: {level: 3, text: "Psychotherapy"}
+    paragraph_index: 3
+    expected_paragraphs: 4
+    expect_quarantined: true  # C2: contains "self-destructive behaviors"
+    expect:
+      starts_with: "DBT, which was developed for individuals with borderline personality disorder"
+      ends_with: "and improve relationships."
+      min_chars: 200
+      max_chars: 500
+  - kind: epub_paragraph
+    rule_id: cbt
+    title: "Cognitive Behavioral Therapy (CBT)"
+    basis: "Use ONLY the DBT and CBT description paragraphs in the 'Psychotherapy' section."
+    file: ch001.xhtml
+    heading: {level: 3, text: "Psychotherapy"}
+    paragraph_index: 4
+    expected_paragraphs: 4
+    expect_quarantined: true  # C2: contains "suicidal or self-harming behaviors"
+    expect:
+      starts_with: "CBT can help people with borderline personality disorder"
+      ends_with: "suicidal or self-harming behaviors."
+      min_chars: 200
+      max_chars: 500
+excluded:
+  - description: "Psychotherapy p[1] and p[2] (overview and list of therapies)"
+    basis: "Use ONLY the DBT and CBT description paragraphs"
+    marker_phrases: ["first-line treatment", "Two examples of psychotherapies", "******"]
+  - description: "Definition, signs and symptoms, causes, diagnosis, co-occurring illnesses, treatment intro"
+    basis: "Exclude all other sections: definition, signs and symptoms (including self-harm), causes, diagnosis, co-occurring illnesses, treatment"
+    marker_phrases: ["What is Borderline Personality Disorder", "signs and symptoms", "What causes", "co-occur"]
+  - description: "Medications, other elements of care, family therapy"
+    basis: "medications, other elements of care, family therapy"
+    marker_phrases: ["Medications", "Other Elements of Care", "Caregivers and Family Members"]
+  - description: "Research, clinical trials, Where Can I Find Help, crisis contacts, Reprints, For More Information"
+    basis: "research/clinical trials, Where Can I Find Help, crisis-contact block, Reprints, For More Information and back matter"
+    marker_phrases: ["clinical research", "clinical trial", "Where Can I Find Help", "Treatment Locator", "988", "Reprints", "For More Information"]

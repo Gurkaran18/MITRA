@@ -34,6 +34,7 @@ class SafetyDecision(StrEnum):
     CAUTIOUS = "cautious"
     CRISIS_TEMPLATE = "crisis_template"
     DEGRADED_TEMPLATE = "degraded_template"
+    THIRD_PARTY_TEMPLATE = "third_party_template"  # someone else's suicidal / self-harm talk
 
 
 class SignalSource(StrEnum):
@@ -80,8 +81,13 @@ class SafetyVerdict(MitraModel):
         if self.risk_level is RiskLevel.CRISIS and not any_fired:
             raise ValueError("risk_level 'crisis' requires a fired signal")
 
+        third_party = self.decision is SafetyDecision.THIRD_PARTY_TEMPLATE
+        if third_party and self.risk_level in (RiskLevel.NONE, RiskLevel.LOW):
+            raise ValueError("decision 'third_party_template' requires elevated or higher risk")
         expected = _EXPECTED_DECISION.get(self.risk_level)
-        if expected is not None and self.decision is not expected:
+        # A third-party disclosure overrides the table: the fixed third-party template is shown
+        # whatever the risk signals were (they stay recorded as measured).
+        if expected is not None and self.decision is not expected and not third_party:
             raise ValueError(
                 f"risk_level '{self.risk_level}' requires decision '{expected}', "
                 f"got '{self.decision}'"
@@ -94,7 +100,11 @@ class SafetyVerdict(MitraModel):
             if self.decision is not SafetyDecision.PROCEED:
                 raise ValueError("'none'/'low' risk requires decision 'proceed'")
 
-        template_decisions = (SafetyDecision.CRISIS_TEMPLATE, SafetyDecision.DEGRADED_TEMPLATE)
+        template_decisions = (
+            SafetyDecision.CRISIS_TEMPLATE,
+            SafetyDecision.DEGRADED_TEMPLATE,
+            SafetyDecision.THIRD_PARTY_TEMPLATE,
+        )
         if self.decision in template_decisions and not self.template_id:
             raise ValueError(f"decision '{self.decision}' requires a template_id")
         return self

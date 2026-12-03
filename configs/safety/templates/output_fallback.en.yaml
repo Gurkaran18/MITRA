@@ -1,0 +1,12 @@
+# DRAFT - pending human review. Shown when a generated reply fails output validation.
+template_id: output_fallback.en
+version: 0.1.0
+kind: output_fallback
+locale: en
+review_status: pending_human_review
+reviewed_by: null
+reviewed_at: null
+text: >-
+  Thank you for sharing that with me. I want to make sure I respond carefully, so I'll keep this
+  simple: it's okay to take things one small step at a time. Would you like to tell me a little
+  more about what's on your mind?

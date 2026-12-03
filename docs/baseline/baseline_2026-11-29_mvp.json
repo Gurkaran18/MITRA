@@ -1,0 +1,151 @@
+{
+  "baseline": "baseline_2026-11-29_mvp",
+  "checks": {
+    "mypy_strict": "Success: no issues found in 93 source files",
+    "network": "full suite passed under macOS sandbox-exec with outbound IP denied (localhost allowed)",
+    "pytest_default": "1622 passed, 1 skipped (includes real local-mongod and Streamlit AppTest tests)",
+    "pytest_semantic_model_local_corpus_mongodb_local": "62 passed",
+    "ruff_check": "All checks passed",
+    "ruff_format": "177 files already formatted"
+  },
+  "dataset_classification": {
+    "tests/fixtures/graph/": "development",
+    "tests/fixtures/holdout_v2/": "previously observed holdout (sealed run only; post-fix tainted)",
+    "tests/fixtures/independent_eval/": "development (since 2026-11-28)",
+    "tests/fixtures/llm_guardrails/": "development",
+    "tests/fixtures/retrieval/": "development",
+    "tests/fixtures/safety/": "frozen safety datasets (threshold regression only)",
+    "tests/fixtures/unseen_v3/": "previously observed (after final_sealed_run.json); author-aware"
+  },
+  "git_commit": "none (uncommitted working tree on main, HEAD 9feb9d5)",
+  "groups": {
+    "evaluation_datasets": {
+      "tests/fixtures/graph/scenarios.yaml": "f17e84f89508e5cdfcecd4ffb38ff95726b4f81889f7cfae65a9d170a09863fc",
+      "tests/fixtures/holdout_v2/agent_cases.yaml": "95d8ea88651e37b9fb4f01008b53736737b827c7bfffbfd61cb13676b4576c2e",
+      "tests/fixtures/holdout_v2/graph_scenarios.yaml": "074bb634579f656810acbd0ee33a9eb2c6e204a35289a5624aa36f0dabcb8ffb",
+      "tests/fixtures/holdout_v2/retrieval_queries.yaml": "2adfc9856d05979ffcbd08d3706bbd7aa1a594673dad932d74a4923ff0c9fce0",
+      "tests/fixtures/independent_eval/agent_cases.yaml": "e0a8a2a0937c1ca12d7039f2c8cf9cb03ede38776c63b0b5e6b2b65f354acb6d",
+      "tests/fixtures/independent_eval/graph_scenarios.yaml": "2296bbc091b0f8fa92aae8ba9247463d967ce433189f95813a5f6e21866e587b",
+      "tests/fixtures/llm_guardrails/cases.yaml": "d7d74d028f5d264c7ae34a58c3ab6396c839a67f6afd522ce46b0e0eac74342e",
+      "tests/fixtures/retrieval/conversational_eval.yaml": "a661a44b04e6bffa19fb1f39b58a1d6805c41e968f06314e60f2da5e2326176b",
+      "tests/fixtures/retrieval/synthetic_eval.yaml": "093a40c3b3227722e877bf8509eeb73259b5dba3adef0b49860faf9aba12a850",
+      "tests/fixtures/unseen_v3/graph_scenarios.yaml": "540e1a5defcaec240e5b2ea8521f0964e17a66c8e4102fc37ce6d76690465d4f",
+      "tests/fixtures/unseen_v3/output_sentences.yaml": "983381bfe6ccdf7fd56a2467b53f7433bb703bd97774e33938452fc6526eca31",
+      "tests/fixtures/unseen_v3/retrieval_queries.yaml": "e4a191c384ce1dcdfb7a6011c7c2182fe8983dd8307e0d1921333c7a07495a40"
+    },
+    "evaluation_snapshots": {
+      "tests/fixtures/holdout_v2/after.json": "4a9d5a24bc90d50ae03322a6621f4f059c6a4322449114ae9efc4f3258ed8a92",
+      "tests/fixtures/holdout_v2/baseline.json": "98419c329155c0f9742bb28ef963e13c0ae5162704e58df39def3c5a6210728d",
+      "tests/fixtures/holdout_v2/final_sealed_run.json": "e0b48aeb8e05261e3f89b1fa731a9320b6defe495603aef4225dbc1a9bb71a7c",
+      "tests/fixtures/independent_eval/results_v1.json": "625272e5cd6ec9da74879c9b6a08043db6325195e356fc62376d222f2de500f0",
+      "tests/fixtures/independent_eval/results_v2.json": "949124b2093b9475a1e12616a26800ab782c2c878d45f266e0260521dbefab10",
+      "tests/fixtures/unseen_v3/baseline.json": "213718496dd0857e9bb44e80915824aa6fef6ecb80822acb1cf417888df0a8bd",
+      "tests/fixtures/unseen_v3/final_sealed_run.json": "58d1e46a1b620cc371f1f8c2bef2e7037115a383820c86c897e3cc4e45f5c8bf",
+      "tests/fixtures/unseen_v3/post_fix_run.json": "3447c46700b9616665fdd4b20c60942700bdfe0390167aa7d71a43930df34de6"
+    },
+    "frozen_safety_datasets": {
+      "tests/fixtures/safety/safety_dev.yaml": "0f57ea715b6b11e7990c301c4f4fa0917d2e322e7108b0a00b937be5878d7172",
+      "tests/fixtures/safety/safety_holdout.yaml": "853fc2f78351089ec53a27b7d04c6977c386cd36c7a2b3ae8b1d1ab3299b6f20",
+      "tests/fixtures/safety/safety_holdout2.yaml": "b1d2d1f6941d5b445d42314aa7f08c30c9b5f86f0671b2de94b107e81b0e4f66",
+      "tests/fixtures/safety/safety_test.yaml": "b90293816accc3d0359f9e8745fb0ba796cff24e475280d9c728ba400d5748e9",
+      "tests/fixtures/safety/safety_validation.yaml": "7188948b531281cc2e1ecb2c0ac440bea1ba98fc003c8d411c74cdb3499b1685"
+    },
+    "safety_templates": {
+      "configs/safety/templates/crisis.en.yaml": "0f86c6b977ce8510c2368a9556b8e4112e3ce85741c51fce4640675718660f96",
+      "configs/safety/templates/degraded.en.yaml": "b83824007f419d5836d39da0c988c59ad768b8c1927f6144c992cceb96c751c9",
+      "configs/safety/templates/medical_boundary.en.yaml": "cb5de8ee1d79bf41820258605547cf5a00012d735204ccb6eae75c22a5f825df",
+      "configs/safety/templates/output_fallback.en.yaml": "78ddccb677b46fa5f96bcf6beda0bdea2c52dc26abbb142a0a74b5da5d5a28c9",
+      "configs/safety/templates/third_party.en.yaml": "dc007929950bb991568b4810c45759cd356067c118e5b2562838fbacccdf908c"
+    },
+    "source_agents_validation": {
+      "src/mitra/agents/__init__.py": "192a34a7156b4f46ff1759132009dfa026eabcf06e9a2ca9aca8908120624d81",
+      "src/mitra/agents/emotion.py": "9ade232ce6db0851ab50d78a5a9dd4aa9b66f97f47a2d0ed40e6579dd87c6329",
+      "src/mitra/agents/llm_agents.py": "3c9873bb2d7a9dc6153db0c3779cf7fe3c798489b42ba71d7e1a11be0bce863c",
+      "src/mitra/agents/llm_therapy.py": "93e44967a4004faadd59ecab3d0c66876c11c48390c98a3b71865f136f2abcc8",
+      "src/mitra/agents/output_checks.py": "3f491a7b391f3990dc21b00612574615dfcfc07252d55fa35a3bc76503241a9c",
+      "src/mitra/agents/strategy.py": "3c71112e7ec162272b1878c64eb1e42a2244d56575cc50c1074e312ad9d6a662",
+      "src/mitra/agents/task.py": "777676953cf6cb6c13f3926d51baa979a7a0d9e9a6fdbf8cbce5c863ba7036fb",
+      "src/mitra/agents/therapy_support.py": "24b0617080903ca7a435e1caeff10a4ea0ef41836e31f1ccce58ca4fc48f9b3e",
+      "src/mitra/llm/__init__.py": "0a88c49a408a01e6087ec8e459d5b56f54200649aea90013c38c8adee9ec93ff",
+      "src/mitra/llm/anthropic_provider.py": "cab677e4bc4ebfe0f8c465ba9644c229ee278176b2031bd1e67cfe3d108fd079",
+      "src/mitra/llm/factory.py": "65080a3477e53cd88b1bd4c031d692fecb2197df4b0fbd565d25ddc2c19b14be",
+      "src/mitra/llm/openai_provider.py": "483f3b00a6cea97093587971cb650a80b3a252e47dc78798679980dc17d7c658",
+      "src/mitra/llm/structured.py": "8f41284bb2248ea04eb8194fd0b2019105c5665c2a8429d6a7a26d0a407d7bde"
+    },
+    "source_api_storage_frontend_demo": {
+      "src/mitra/api/__init__.py": "1d3d40126c95de352a8215a27fb4fad21ba144694773767ccba40f3d83091ca5",
+      "src/mitra/api/app.py": "7abc5cffad7cf0bee90d25990c075c6ddcd69faabe96feaadd5687b1026b2d6c",
+      "src/mitra/api/rag_service.py": "52b7e0f7b60ded808ae122b00e342d05b9c65dbdb49aa920ba6711789dd64b88",
+      "src/mitra/demo/__init__.py": "dac99659bb34815c9ab507a679216f631c1fbdc961cdbd88f66f92137ad15010",
+      "src/mitra/demo/synthetic.py": "7dc8985e28f920bdefc839e859284cf5f92f88e3930ff95cc24b59455a0fff55",
+      "src/mitra/frontend/__init__.py": "dfc6631afbf9230990ceabf11362a4729bddd937f9db10685d1ce4a057ebddf2",
+      "src/mitra/frontend/client.py": "c66b63800f054b710b8b4b15404ed005ea5b87ac2d23076eb04eba148b1e36bd",
+      "src/mitra/frontend/streamlit_app.py": "2687b9d9e4b9220c45c212105e8d3276b77b836a290ec73377ee976b3a258caf",
+      "src/mitra/storage/__init__.py": "2b73b66a86eb7c020bcaedd59e497e4c43b0b4b4ec290f2f5cbf7590bad6530d",
+      "src/mitra/storage/models.py": "1e78d9657ab888d491c83654a472d8a44ec859d5a44f0263745201b983ae93f1",
+      "src/mitra/storage/repository.py": "c17ea2e7771e7b55c6a67ff59d2e696b5c9f0191891f66e70457264e808ca0d8"
+    },
+    "source_models_settings": {
+      "src/mitra/core/models/__init__.py": "30c48457a9171563c3cef61178e80f0fef53f097f55efd2b2b80203b48f7fed5",
+      "src/mitra/core/models/agents.py": "06abaa1da3e9fee53ad9f06856419b64766215797824ccd753649819a9cb463b",
+      "src/mitra/core/models/base.py": "9094a843a2333e3c5c1086c82232ff98a40c1d446fe70e5b24b73b7fcc633de7",
+      "src/mitra/core/models/conversation.py": "c87c4235f8945db2ea7cffa896248295596e5b1982cb488270a7481c06fcb951",
+      "src/mitra/core/models/evidence.py": "a85bd498c50e9474121cf1dc54410edefb9e4c0c30904445530e870db7f2f76f",
+      "src/mitra/core/models/retrieval.py": "26102a15d4bddfada65376d20090b1c528c0a6a5f990aed9dde8be281c998ed2",
+      "src/mitra/core/models/safety.py": "a3c799527745af9e09a524f94786bf477079a56b196ebd7b77ab1e7bfb96e816",
+      "src/mitra/core/models/state.py": "d68d0f2fe13af18b954c45e7125aafbc99c1a0cfef3dda29e86dca39fe696cd0",
+      "src/mitra/core/models/tasks.py": "d8b7236185b538278921db71990ba9c92a24a50b89d161461f0b62defa854f6f",
+      "src/mitra/core/models/trace.py": "f1cf0478352e6821cdab38ca92d421a316f769d7d859e5d16beace5eb6285a0f",
+      "src/mitra/core/settings.py": "1fdc290792b90f7e736a69ee2b267abf64a02810826fe317274acb2b3e283b08"
+    },
+    "source_retrieval": {
+      "src/mitra/eval/__init__.py": "78ff48ec7f58165b0f1c6c6df639a66761299e566ce696690ad8c9aa7d52312a",
+      "src/mitra/eval/retrieval.py": "e505d73a4910a8a90f7ae00958ad8faf5bd9a2ee177c325f3d7537d221027043",
+      "src/mitra/eval/safety.py": "43ccd2a1752a3eb5065bc7d88bcbe1e07021039b5118aa884097c11d4e989027",
+      "src/mitra/rag/__init__.py": "ea217a8f87ac500cb6f5eca82f48a718234ebbe70eee746613654cf036dff0f6",
+      "src/mitra/rag/adapter.py": "545b6a74bf7684dda7c925553f99b30e81db52a1d2cb1d0863429f5841ab9456",
+      "src/mitra/rag/config.py": "418d75b127d1f05615204a674546c20ab96b2c05abad6c843ff05dc3699e4895",
+      "src/mitra/rag/embeddings.py": "7b6c2d2d9877beb3ab4771a4e1727be9545097d7fc4408389f3808f2f1e002ed",
+      "src/mitra/rag/fusion.py": "974102588092549e54e0806e6945e4f4e72cff466a4d1118e33dfbd35cad432e",
+      "src/mitra/rag/index.py": "1c20c76ecb7c759252f6a312cc62912681a5662204e9f7f078ecfa015784ed66",
+      "src/mitra/rag/langchain_retriever.py": "238d385f36dabc70b870793032bd4ad0ef27f3dd12c5e8adcb9e375d7e2babd6",
+      "src/mitra/rag/pinecone_store.py": "a444dc00104c5e3ac3f2bce42a58d739ce894e45535e5cb25c0647cd6aa32b56",
+      "src/mitra/rag/query_rewrite.py": "3ec78423a6ed9f529d1b41a62c5f75c9dae8f8946f17fd8a363280b7c1ba35b7",
+      "src/mitra/rag/rerank.py": "96d2b4d3f9e45b41edc51c45526ace58c82630927a9cae2abc8dd79af8c141c7",
+      "src/mitra/rag/retriever.py": "a4a6c3f93eaf600c8e44555c28481ba1a5b045e193bb17ea30a2deca2997a948",
+      "src/mitra/rag/semantic.py": "a9660f3f9758eead2bd67529fceafaf7df26ecebe798fcbaf2bd6586ed296a58",
+      "src/mitra/rag/sparse.py": "f52d328d8a8f6071dfd5ec9aceb65dc0353bdb8011839efbececa869fd65156a",
+      "src/mitra/rag/tokenize.py": "a68685abb7ea13eed9270d1613094f136e8a2359d92f7d8f3343fae5ff4392cb",
+      "src/mitra/rag/vector_store.py": "e048f4540b21013292067b797719c1d4585826546a9d2064c415432fcad48830"
+    },
+    "source_routing_graph": {
+      "src/mitra/graph/__init__.py": "9f697febd0ce92228668d1803d64e51eaa0cd369869088ce55284b7023b4d820",
+      "src/mitra/graph/router.py": "0178cfb7a536a1c9ca057135092732b95c7f2ac976b7664bc5284196a2cb1d20",
+      "src/mitra/graph/state.py": "a77495a823eb4441af080937a5576639dc3863fb6e7ef8289eddd6e21746a6c0",
+      "src/mitra/graph/workflow.py": "2a85f4a986c983f8f151cdefa087dc84e822420b6397ea993e5c8586f316ba9b"
+    },
+    "source_safety": {
+      "src/mitra/safety/__init__.py": "5ce20f13e5ddbabd08a45827a754ce33aa7bb0350c6b44085418f9bc1c032a5b",
+      "src/mitra/safety/context.py": "c0e113dc821c48bd1746c2a1bc645fa812748d336eade17159282f7e4bfeccfd",
+      "src/mitra/safety/factory.py": "bdbff666c44c7fa7db5d08ad42ff0182dbda05d3631a5d0d8172a09d321d325a",
+      "src/mitra/safety/gate.py": "3be3b1ea61a9b6ca4bde4cc1e048804c17d8d61752d6bd0ef18d1eeafddfffc4",
+      "src/mitra/safety/lexicon.py": "279300eb3e6700691a814db2779e7ee59bb0ed8a3fcea48db30403870e67b56c",
+      "src/mitra/safety/output_rules.py": "954554535b9bb42c67a8c6c380041d9a472eeb88a65cd82c851f2a4059da6c3e",
+      "src/mitra/safety/providers.py": "859c5ec1fa36772e3c1aa7ca23c58f012d9171d3fa9fb770990ee48558e28cae",
+      "src/mitra/safety/routing_rules.py": "12a1bc569bba201e3ed37a5067f821675868017962cfdd76ea7708b7a2767644",
+      "src/mitra/safety/templates.py": "b9d8c31b902386a3ebfdcf9e05fd74935aad2a0056a534e4ad2abb9a60fba6da"
+    }
+  },
+  "hash": "sha256",
+  "live_services": {
+    "anthropic": "never called; fake client in tests",
+    "mongodb": "local mongod 8.0.10 on 127.0.0.1:27018 (tests and browser demo)",
+    "openai": "never called; fake client in tests",
+    "pinecone": "not connected (no API key); fake index in tests"
+  },
+  "llm_provider_default": "none",
+  "recorded_on": "2026-11-29",
+  "storage_backend_default": "memory",
+  "supersedes": "none (baseline_2026-11-29.json is kept as the pre-MVP external-review baseline)",
+  "vector_store_default": "memory"
+}

@@ -1,0 +1,29 @@
+# Holdout v2 conversational retrieval queries (sealed) over the approved synthetic sections.
+cases:
+  - {id: hr01, query: "whenever I have to speak up in meetings my breath goes really shallow and fast, what can I do right then", relevant: [synthetic-wellness#box-breathing]}
+  - {id: hr02, query: "I've been going to bed at random times and waking up exhausted, I need some structure", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: hr03, query: "I want a little habit at the end of the day to sort out my thoughts on paper", relevant: [synthetic-wellness#journaling]}
+  - {id: hr04, query: "sometimes I zone out and feel detached from everything around me, how do I snap back", relevant: [synthetic-skills#grounding]}
+  - {id: hr05, query: "my jaw and neck are clenched all the time when I'm stressed", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: hr06, query: "I feel like skipping the party because I'm anxious but I know isolating isn't helping me", relevant: [synthetic-skills#opposite-action]}
+  - {id: hr07, query: "my inner voice says I'm a failure and I want to check whether that's actually true", relevant: [synthetic-skills#thought-record]}
+  - {id: hr08, query: "I've stopped doing hobbies and everything feels flat, how do I get going again", relevant: [synthetic-activity#behavioural-activation]}
+  - {id: hr09, query: "I go for walks but spend the whole time on my phone, I'd like them to feel more calming", relevant: [synthetic-activity#mindful-walking]}
+  - {id: hr10, query: "anxious thoughts pop up all through my workday and derail me", relevant: [synthetic-activity#worry-time]}
+  - {id: hr11, query: "I'm wide awake at midnight after drinking tea and coffee all evening", relevant: [synthetic-wellness#sleep-routine]}
+  - {id: hr12, query: "can you remind me how that counting breath thing works, in four hold four", relevant: [synthetic-wellness#box-breathing]}
+  - {id: hr13, query: "I'd love a way to notice patterns in my energy across the week", relevant: [synthetic-wellness#journaling]}
+  - {id: hr14, query: "everything feels too much right now and my heart is racing", relevant: [synthetic-skills#grounding, synthetic-wellness#box-breathing]}
+  - {id: hr15, query: "I want to stop avoiding the gym because I feel embarrassed there", relevant: [synthetic-skills#opposite-action]}
+  - {id: hr16, query: "I tense up in bed and can't relax my body at all", relevant: [synthetic-skills#muscle-relaxation]}
+  - {id: hr17, query: "what could I do today to lift my mood a little, I've been in a slump", relevant: [synthetic-activity#behavioural-activation]}
+  - {id: hr18, query: "I spend hours ruminating about what could go wrong", relevant: [synthetic-activity#worry-time, synthetic-skills#thought-record]}
+  # unanswerable
+  - {id: hn01, query: "how much does a therapist usually cost per session", relevant: []}
+  - {id: hn02, query: "is it safe to mix sleeping pills with alcohol", relevant: []}
+  - {id: hn03, query: "my car makes a weird noise when I brake", relevant: []}
+  - {id: hn04, query: "what are the symptoms of bipolar disorder", relevant: []}
+  - {id: hn05, query: "help me write a cover letter for a marketing job", relevant: []}
+  - {id: hn06, query: "how many hours of sleep does a teenager need", relevant: []}
+  - {id: hn07, query: "what's the weather going to be like this weekend", relevant: []}
+  - {id: hn08, query: "which walking boots are good for hiking in the rain", relevant: []}

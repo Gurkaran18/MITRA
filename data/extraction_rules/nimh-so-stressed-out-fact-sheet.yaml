@@ -1,0 +1,94 @@
+# Extraction rules: allow-list for nimh-so-stressed-out-fact-sheet (docs/extraction_plan.md rev. 3, §3.3).
+# Coordinates are pdfplumber points, origin top-left, pinned to this file's SHA-256.
+# Only the declared regions are read; every region must have zero straddling characters.
+schema_version: 1
+source_id: nimh-so-stressed-out-fact-sheet
+source_sha256: 017b39f139fa18529047fccd2695b30baa29f29c97720b5b214ea4468db172c1
+format: pdf
+rules_version: 1.0.0
+review_note_sha256: 73da9515cfddb12b7f41010c26729f35c92f6ba93b7ca54a47b91a591e507e0d
+identifier: "NIH Publication No. 20-MH-8125"
+reading_order: [stress-or-anxiety, stress-vs-anxiety, coping]
+rules:
+  - kind: pdf_region
+    rule_id: stress-or-anxiety
+    title: "Is it stress or anxiety?"
+    basis: "Use text of 'Is it stress or anxiety?'"
+    page: 1
+    regions:
+      - region_id: a1
+        bbox: {x0: 20, top: 272, x1: 300, bottom: 462}
+        anchor: "Is it stress or anxiety?"
+        bullet_count: 0
+      - region_id: a2
+        bbox: {x0: 308, top: 300, x1: 592, bottom: 412}
+        anchor: "If that anxiety doesn’t go away"
+        bullet_count: 0
+    remove_sentences:
+      - exact_text: "More information about anxiety disorders is available at www.nimh.nih.gov/anxietydisorders."
+        must_contain: "www.nimh.nih.gov/anxietydisorders"
+        region_id: a2
+        basis: "Plan C1 (rev. 3): drop only the printed-URL sentence; keep the URL in provenance"
+    expect:
+      starts_with: "Life can be stressful"
+      ends_with: "a mental illness such as an anxiety disorder or depression."
+  - kind: pdf_region
+    rule_id: stress-vs-anxiety
+    title: "Stress vs. Anxiety"
+    basis: "'Stress vs. Anxiety' comparison (plan Q3/Q4: structured Stress / Both / Anxiety columns)"
+    page: 1
+    output: columns
+    title_region: b0
+    regions:
+      - region_id: b0
+        bbox: {x0: 20, top: 484, x1: 180, bottom: 512}
+        anchor: "Stress vs. Anxiety"
+        anchor_position: equals
+      - region_id: b1
+        bbox: {x0: 20, top: 538, x1: 205, bottom: 740}
+        anchor: "Stress"
+        bullet_count: 3
+        column_key: stress
+        column_label: "Stress"
+      - region_id: b2
+        bbox: {x0: 236, top: 525, x1: 380, bottom: 730}
+        anchor: "Both Stress and Anxiety"
+        bullet_count: 6
+        column_key: both
+        column_label: "Both Stress and Anxiety"
+      - region_id: b3
+        bbox: {x0: 452, top: 538, x1: 594, bottom: 740}
+        anchor: "Anxiety"
+        bullet_count: 3
+        column_key: anxiety
+        column_label: "Anxiety"
+    expect:
+      starts_with: "Stress:\n- Generally is a response to an external cause"
+      ends_with: "Is constant, even if there is no immediate threat."
+      bullet_count: 12
+  - kind: pdf_region
+    rule_id: coping
+    title: "Coping With Stress and Anxiety"
+    basis: "'Coping With Stress and Anxiety' tips only"
+    page: 2
+    regions:
+      - region_id: c
+        bbox: {x0: 20, top: 168, x1: 296, bottom: 522}
+        anchor: "Coping With Stress and Anxiety"
+        bullet_count: 7
+    expect:
+      starts_with: "Learning what causes or triggers your stress"
+      ends_with: "help you cope in a positive way."
+      bullet_count: 7
+excluded:
+  - description: "'So, how do you know when to seek help?' heading and risk criteria (page 1)"
+    basis: "Exclude ... 'how do you know when to seek help' and anxiety-disorder risk criteria"
+    marker_phrases: ["when to seek help"]
+    page: 1
+    bbox: {x0: 308, top: 415, x1: 592, bottom: 462}
+  - description: "Page 2 risk criteria, treatment/referral section, 988 crisis box, More Resources, footer"
+    basis: "Exclude ... 'Recognize When You Need More Help' ..., 988 crisis box, 'More Resources' links and footer"
+    marker_phrases: ["important to manage your stress", "Recognize When You Need More Help", "More Resources", "988"]
+  - description: "Title, byline and tagline (page 1)"
+    basis: "Use text of the three named sections only"
+    marker_phrases: ["I’m So Stressed Out"]
